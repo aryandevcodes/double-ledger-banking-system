@@ -5,11 +5,12 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 import java.util.concurrent.atomic.AtomicLong;
-import lombok.RequiredArgsConstructor;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Component;
@@ -31,15 +32,29 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * when the bucket is empty.
  */
 @Component
-@RequiredArgsConstructor
 @EnableConfigurationProperties(RateLimitProperties.class)
 @Slf4j
 public class RateLimitFilter extends OncePerRequestFilter {
 
   private final RateLimitProperties props;
 
-  /** rule-key -> per-IP bucket */
-  private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
+  /**
+   * Inactive client buckets expire only after the longest configured refill window. This prevents
+   * an idle bucket from being evicted before it would naturally have refilled to full capacity.
+   */
+  private final Cache<String, Bucket> buckets;
+
+  public RateLimitFilter(RateLimitProperties props) {
+    this.props = props;
+    long expirySeconds = Stream.of(props.getLogin(), props.getForgot(), props.getUpiPay())
+        .filter(rule -> rule != null)
+        .mapToLong(rule -> Math.max(1, rule.getRefillSeconds()))
+        .max()
+        .orElse(1);
+    this.buckets = Caffeine.newBuilder()
+        .expireAfterAccess(Duration.ofSeconds(expirySeconds))
+        .build();
+  }
 
   private record Endpoint(String method, String path, String ruleName) {}
 
@@ -73,7 +88,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     String ip = clientIp(request);
     String key = match.ruleName() + ":" + ip;
-    Bucket bucket = buckets.computeIfAbsent(key, k -> new Bucket(rule.getCapacity()));
+    Bucket bucket = buckets.get(key, k -> new Bucket(rule.getCapacity()));
 
     long now = System.currentTimeMillis();
     long retryAfterSeconds = bucket.tryConsume(rule, now);

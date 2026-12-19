@@ -60,7 +60,9 @@ class OwnershipAuthorizationEdgeCasesTest {
 
   @Test
   void authenticatedUserWithoutCustomerRoleCannotAccessOwnedAccount() {
-    User userWithoutCustomerRole = user(22L, Role.RoleName.ROLE_AUDITOR);
+    User userWithoutCustomerRole = new User();
+    userWithoutCustomerRole.setId(22L);
+    userWithoutCustomerRole.setRoles(Set.of());
     authenticateAs("staff");
     when(userRepository.findByUsernameOrEmailIgnoreCase("staff"))
         .thenReturn(Optional.of(userWithoutCustomerRole));

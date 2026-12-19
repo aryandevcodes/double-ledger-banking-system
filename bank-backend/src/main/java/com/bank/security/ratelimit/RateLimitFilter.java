@@ -5,8 +5,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.List;
 import java.time.Duration;
+import java.util.List;
+import java.util.stream.Stream;
 import java.util.concurrent.atomic.AtomicLong;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -45,7 +46,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
   public RateLimitFilter(RateLimitProperties props) {
     this.props = props;
-    long expirySeconds = List.of(props.getLogin(), props.getForgot(), props.getUpiPay()).stream()
+    long expirySeconds = Stream.of(props.getLogin(), props.getForgot(), props.getUpiPay())
         .filter(rule -> rule != null)
         .mapToLong(rule -> Math.max(1, rule.getRefillSeconds()))
         .max()

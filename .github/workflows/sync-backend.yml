@@ -28,45 +28,44 @@ jobs:
       - name: Push bank-backend subtree to backend-only/main
         env:
           BACKEND_ONLY_PUSH_TOKEN: ${{ secrets.BACKEND_ONLY_PUSH_TOKEN }}
+          GIT_TERMINAL_PROMPT: "0"
         shell: bash
         run: |
           set -euo pipefail
 
           if [ -z "${BACKEND_ONLY_PUSH_TOKEN:-}" ]; then
-            echo "BACKEND_ONLY_PUSH_TOKEN is not set."
-            echo "Add it in: Settings -> Secrets and variables -> Actions"
+            echo "::error::BACKEND_ONLY_PUSH_TOKEN secret is missing."
+            echo "Add a PAT with Contents: Read and write access to aryandevcodes/double-ledger-banking-system-backend."
             exit 1
           fi
 
           git config user.name "sync-bot"
           git config user.email "sync-bot@users.noreply.github.com"
 
-          # Remove any auth header that checkout or runner might have set
-          git config --local --unset-all http.https://github.com/.extraheader || true
-
-          # Define backend remote without embedding token in URL
           git remote remove backend-only 2>/dev/null || true
-          git remote add backend-only https://github.com/AryanDevCodes/double-ledger-banking-system-BACKEND.git
+          git remote add backend-only https://github.com/aryandevcodes/double-ledger-banking-system-backend.git
 
-          # Build Basic auth header for PAT (username must be x-access-token)
+          # Use a temporary HTTP auth header; never put the token in the remote URL.
           AUTH="$(printf 'x-access-token:%s' "$BACKEND_ONLY_PUSH_TOKEN" | base64 -w0)"
+          AUTH_CONFIG="http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH"
 
-          # Split subtree commit
+          echo "Checking authentication and write access to the backend-only repository..."
+          if ! remote_refs="$(git -c "$AUTH_CONFIG" ls-remote backend-only refs/heads/main 2>&1)"; then
+            echo "::error::Unable to authenticate to backend-only repository."
+            echo "Check that BACKEND_ONLY_PUSH_TOKEN is valid and has Contents: Read and write access to aryandevcodes/double-ledger-banking-system-backend."
+            echo "$remote_refs"
+            exit 1
+          fi
+
+          remote_sha="$(printf '%s\n' "$remote_refs" | awk '{print $1}')"
+          echo "Splitting bank-backend subtree..."
           split_sha="$(git subtree split --prefix bank-backend)"
 
-          # Check if target branch exists on remote (authenticated)
-          remote_sha="$(
-            git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" \
-              ls-remote backend-only refs/heads/main | awk '{print $1}'
-          )"
-
-          if [ -n "${remote_sha}" ]; then
-            # Safe force update only if remote main is still at remote_sha
-            git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" \
-              push backend-only "${split_sha}:refs/heads/main" \
+          if [ -n "$remote_sha" ]; then
+            echo "Updating backend-only/main with lease protection..."
+            git -c "$AUTH_CONFIG" push backend-only "${split_sha}:refs/heads/main" \
               --force-with-lease=refs/heads/main:"${remote_sha}"
           else
-            # First push when main doesn't exist yet
-            git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" \
-              push backend-only "${split_sha}:refs/heads/main" --force
+            echo "Backend-only main branch does not exist; creating it..."
+            git -c "$AUTH_CONFIG" push backend-only "${split_sha}:refs/heads/main"
           fi

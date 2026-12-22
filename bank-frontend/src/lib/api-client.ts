@@ -1152,6 +1152,12 @@ export interface ParsedTransactionFilter {
   source?: string;
 }
 
+export interface AiAlertScanResponse {
+  alertsCreated: number;
+  alerts: string[];
+  unreadCount: number;
+}
+
 export const aiCopilotApi = {
   getStatus: () => apiRequest<AiStatusResponse>("/ai/status"),
   ask: (question: string) =>
@@ -1163,5 +1169,9 @@ export const aiCopilotApi = {
     apiRequest<ParsedTransactionFilter>("/ai/parse-transaction-filter", {
       method: "POST",
       body: JSON.stringify({ question }),
+    }),
+  scanAlerts: () =>
+    apiRequest<AiAlertScanResponse>("/ai/alerts/scan", {
+      method: "POST",
     }),
 };

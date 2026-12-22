@@ -1,6 +1,9 @@
 package com.bank.ai.controller;
 
+import com.bank.ai.service.AiAlertService;
 import com.bank.ai.service.BankingAiCopilotService;
+import com.bank.ledger.TreasuryAccountService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -25,6 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class BankingAiController {
 
     private final ObjectProvider<BankingAiCopilotService> copilotServiceProvider;
+    private final AiAlertService aiAlertService;
+    private final TreasuryAccountService treasuryAccountService;
 
     @GetMapping("/status")
     public ResponseEntity<Map<String, Object>> status() {
@@ -54,6 +59,17 @@ public class BankingAiController {
             return ResponseEntity.ok(BankingAiCopilotService.parseFilterDeterministically(request.question().trim()));
         }
         return ResponseEntity.ok(copilotService.parseTransactionFilter(request.question().trim()));
+    }
+
+    @PostMapping("/alerts/scan")
+    public ResponseEntity<Map<String, Object>> scanAlerts() {
+        return ResponseEntity.ok(aiAlertService.scanAndNotify());
+    }
+
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PostMapping("/ledger/reconcile-opening")
+    public ResponseEntity<Map<String, Object>> reconcileOpeningVariance() {
+        return ResponseEntity.ok(treasuryAccountService.reconcileHistoricalVariance());
     }
 
     public record AskRequest(

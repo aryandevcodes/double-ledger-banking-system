@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { aiCopilotApi, type ParsedTransactionFilter } from "@/lib/api-client";
+import { FormattedAnswer } from "@/components/ai/FormattedAnswer";
 import { formatCurrency } from "@/lib/format";
 import type { TransactionResponseDTO } from "@/types/api";
 import { toast } from "sonner";
@@ -226,8 +227,8 @@ export function SmartTransactionTools({ transactions }: SmartTransactionToolsPro
         )}
 
         {digest && (
-          <div className="rounded-lg border border-primary/25 bg-primary/[0.04] p-3 text-xs leading-relaxed whitespace-pre-wrap">
-            <div className="mb-1 flex items-center justify-between font-semibold text-primary">
+          <div className="rounded-lg border border-primary/25 bg-primary/[0.04] p-3.5">
+            <div className="mb-2 flex items-center justify-between text-xs font-semibold text-primary">
               <span className="flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5" /> AI Statement Digest (Read-Only)
               </span>
@@ -235,7 +236,7 @@ export function SmartTransactionTools({ transactions }: SmartTransactionToolsPro
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
-            {digest}
+            <FormattedAnswer content={digest} />
           </div>
         )}
       </CardContent>

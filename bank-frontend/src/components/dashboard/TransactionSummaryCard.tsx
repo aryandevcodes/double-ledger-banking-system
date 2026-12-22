@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { aiCopilotApi } from "@/lib/api-client";
+import { FormattedAnswer } from "@/components/ai/FormattedAnswer";
 import { formatCurrency } from "@/lib/format";
 import type { TransactionResponseDTO } from "@/types/api";
 import { toast } from "sonner";
@@ -228,12 +229,12 @@ export function TransactionSummaryCard({
         )}
 
         {aiSummary && (
-          <div className="rounded-xl border border-primary/25 bg-primary/[0.04] p-3.5 text-sm leading-relaxed whitespace-pre-wrap">
-            <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-primary">
+          <div className="rounded-xl border border-primary/25 bg-primary/[0.04] p-3.5">
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-primary">
               <Sparkles className="h-3.5 w-3.5" />
               Spring AI 2.0 Verified Summary (Read-Only)
             </div>
-            {aiSummary}
+            <FormattedAnswer content={aiSummary} />
           </div>
         )}
       </CardContent>

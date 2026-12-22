@@ -1,9 +1,23 @@
 # 📊 BANK LEDGER & PAYMENT ENGINE — PROJECT REPORT 2026
 
 **Initial Date:** February 9, 2026  
-**Report Update:** November 12, 2026  
-**Project Type:** Full-Stack Banking System — Spring Boot 3.5.10 REST API + React 18 Dashboard  
-**Status:** Core banking workflows implemented; production readiness is not certified. See the latest validation and operational caveats below.
+**Report Update:** December 22, 2026  
+**Project Type:** Full-Stack Banking System — Spring Boot 4.0.11 + Spring AI 2.0.2 REST API + React 18 Glassmorphic Dashboard  
+**Status:** Core banking workflows, pure double-entry accounting (`variance = ₹0.00`), and read-only RBAC AI features verified live against Layerbase PostgreSQL `19.0` (`banking_system`).
+
+---
+
+## 🆕 December 22, 2026 Upgrade Summary
+
+- **Platform Upgrade:** Migrated from Spring Boot `3.5.10` → **`4.0.11`**, Hibernate **`7.2.26`**, `springdoc-openapi` `2.7.0` → **`3.3.0`**, and added **Spring AI `2.0.2`** (`spring-ai-starter-model-openai`, feature-flagged via `AI_ENABLED`). Zero `@Entity` or schema modifications.
+- **100% Pure Double-Entry Ledger (`TreasuryAccountService`):** Opening deposits and admin balance adjustments now post balanced `DEBIT`/`CREDIT` pairs against `SYSTEM_RESERVE_TREASURY`. Historical single-sided variance (`₹5,24,24,20,641.00`) reconciled once via `POST /api/ai/ledger/reconcile-opening` (`ROLE_ADMIN`-only) — verified live: **`Total Credits == Total Debits == ₹5,677,080,915.00`, `variance = ₹0.00`, `balanced = true`**.
+- **Spring AI 2.0 Banking Copilot & Insights (`com.bank.ai`):**
+  - Read-only, RBAC-scoped **AI Copilot** (`/ai-copilot`) with PII masking (`BankingMaskingUtil`) and grounded `VERIFIED_LEDGER_CONTEXT`.
+  - **Natural-Language Transaction Search** (`POST /api/ai/parse-transaction-filter` + regex fallback) and **Masked CSV Export + AI Digest** (`SmartTransactionTools`).
+  - **Notification Center AI Alerts** (`POST /api/ai/alerts/scan` → `AiAlertService` reusing `NotificationService` with state-aware daily deduplication).
+  - **Dashboard Transaction Summary Cards** (`TransactionSummaryCard`) + shared XSS-safe **`FormattedAnswer`** renderer across all AI surfaces.
+- **RBAC Consistency Fix:** Updated `AccountsServiceIMPL` and `TransactionServiceIMPL` so `ROLE_MANAGER`, `ROLE_AUDITOR`, and `ROLE_CUSTOMER_MANAGER` see real operational data matching `@PreAuthorize`, while `ROLE_USER` remains strictly isolated.
+- **UI/UX Glassmorphism & Cleanup:** Activated editorial **Emerald + Warm Ivory + Burnished Gold** (Light) and **Obsidian-Emerald Vault** (Dark) glassmorphic tokens, added the `AI & Insights` sidebar group, removed **all 48 `console.*` calls** in `bank-frontend/src`, untracked `.env`/IDE/build artifacts, and verified **`38 / 38` backend tests** + **`FE_BUILD_EXIT=0`**.
 
 ---
 
@@ -48,7 +62,7 @@
 
 ## 🎯 EXECUTIVE SUMMARY
 
-This is a full-stack banking application built with Spring Boot 3.5.10 and React 18. It implements a **double-entry financial ledger** as the source of truth for balances, provides **idempotent UPI payment processing**, and uses JWT authentication with five roles, refresh-token rotation, audit logging, session tracking, and an access-event security pipeline.
+This is a full-stack banking application built with **Spring Boot 4.0.11**, **Spring AI 2.0.2**, **PostgreSQL 19.0**, and **React 18**. It implements a **100% pure double-entry financial ledger** (balanced via `SYSTEM_RESERVE_TREASURY`) as the source of truth for balances, provides **idempotent UPI payment processing**, **read-only RBAC-scoped AI Copilot & alerts**, and uses JWT authentication with five roles, refresh-token rotation, audit logging, session tracking, and an access-event security pipeline.
 
 The React dashboard provides role-aware pages and dashboards, scoped banking data, account masking, transaction and payment visuals, QR code generation, compliance management, notifications, and audit/security screens.
 
@@ -191,13 +205,29 @@ The React dashboard provides role-aware pages and dashboards, scoped banking dat
 
 ### Architecture Diagrams
 
-> Diagram assets in `demo/docs/`
+#### 1. System Architecture (Refactored v2.0)
+<img width="100%" alt="Double-Ledger Architecture v2.0" src="demo/docs/architecture-v2.svg" />
 
-![System Architecture](demo/docs/system-architecture-diagram.png)
-![Database Relation Diagram](demo/docs/database-relation-diagram.png)
-![Ledger Engine Diagram](demo/docs/ledger-engine-diagram.png)
-![Complete Payment Flow](demo/docs/complete-payment-flow.png)
-![Idempotency Flow](demo/docs/idempotency-flow.png)
+#### 2. Authentication & 5-Role RBAC (Refactored v2.0)
+<img width="100%" alt="Double-Ledger Authentication & RBAC v2.0" src="demo/docs/auth-rbac-v2.svg" />
+
+#### 3. Transaction Processing
+<img width="100%" alt="double-ledger-transaction-flow" src="https://github.com/user-attachments/assets/8fc646f1-12b2-4e77-af54-bd2ff051001a" />
+
+#### 4. Concurrency Control
+<img width="100%" alt="double-ledger-concurrency-locking" src="https://github.com/user-attachments/assets/d7496283-3dbb-41ae-8569-6dedbc59905e" />
+
+#### 5. Idempotent Payments
+<img width="100%" alt="double-ledger-idempotency-flow" src="https://github.com/user-attachments/assets/6e19c877-461e-4a1e-85bf-cb73c8c12fbf" />
+
+#### 6. Double-Entry Ledger
+<img width="100%" alt="double-ledger-ledger" src="https://github.com/user-attachments/assets/ee199225-8e6a-4c5a-884f-0c31f28bfe94" />
+
+#### 7. Database Entity Relationship (ERD)
+<img width="100%" alt="double-ledger-database-erd" src="https://github.com/user-attachments/assets/b2883957-e0bf-4eac-95c3-627c5b59f29f" />
+
+#### 8. Deployment Architecture (Refactored v2.0)
+<img width="100%" alt="Double-Ledger Deployment v2.0" src="demo/docs/deployment-v2.svg" />
 
 ---
 

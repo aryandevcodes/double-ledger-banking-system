@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -5,7 +7,10 @@ import {
   CheckCheck,
   CircleCheck,
   Info,
+  Loader2,
+  Sparkles,
 } from "lucide-react";
+import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import {
   DropdownMenu,
@@ -21,7 +26,7 @@ import {
   useNotifications,
   useUnreadCount,
 } from "@/hooks/useNotifications";
-import type { NotificationDTO } from "@/lib/api-client";
+import { aiCopilotApi, type NotificationDTO } from "@/lib/api-client";
 
 const typeStyles: Record<string, { icon: typeof CircleCheck; color: string }> = {
   TRANSACTION_DEBIT: { icon: ArrowUpRight, color: "text-rose-500 bg-rose-500/10" },
@@ -162,6 +167,25 @@ export default function NotificationCenter() {
   const markAllAsRead = useMarkAllNotificationsAsRead();
   const items = notifications.data?.content ?? [];
   const unread = unreadCount.data?.count ?? 0;
+  const queryClient = useQueryClient();
+  const [scanning, setScanning] = useState(false);
+
+  const handleScanAlerts = async () => {
+    setScanning(true);
+    try {
+      const res = await aiCopilotApi.scanAlerts();
+      await queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      if (res.alertsCreated > 0) {
+        toast.success(`${res.alertsCreated} new AI alert(s) added to Notifications.`);
+      } else {
+        toast.info("All AI alerts are already up to date.");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to run AI alert scan.");
+    } finally {
+      setScanning(false);
+    }
+  };
 
   return (
     <DropdownMenu>
@@ -197,19 +221,37 @@ export default function NotificationCenter() {
               </span>
             </span>
           </span>
-          {unread > 0 && (
+          <div className="flex shrink-0 items-center gap-1">
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              className="h-8 shrink-0 gap-1.5 rounded-lg px-2 text-xs text-primary hover:text-primary"
-              onClick={() => markAllAsRead.mutate()}
-              disabled={markAllAsRead.isPending}
+              className="h-8 gap-1 rounded-lg px-2 text-xs text-primary hover:text-primary"
+              onClick={() => void handleScanAlerts()}
+              disabled={scanning}
+              title="Scan for ledger variance, large transfers, and KYC milestones"
             >
-              <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Mark all read
+              {scanning ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              AI Scan
             </Button>
-          )}
+            {unread > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-8 shrink-0 gap-1.5 rounded-lg px-2 text-xs text-primary hover:text-primary"
+                onClick={() => markAllAsRead.mutate()}
+                disabled={markAllAsRead.isPending}
+              >
+                <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                Read all
+              </Button>
+            )}
+          </div>
         </div>
         <DropdownMenuSeparator className="m-0 bg-border/50" />
 

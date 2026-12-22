@@ -29,6 +29,7 @@ import com.bank.entity.User;
 import com.bank.exception.InvalidDataException;
 import com.bank.exception.ResourceNotFoundException;
 import com.bank.ledger.LedgerWriter;
+import com.bank.ledger.TreasuryAccountService;
 import com.bank.repository.AccountRepository;
 import com.bank.repository.BankRepository;
 import com.bank.repository.CustomerRepository;
@@ -51,6 +52,7 @@ public class AccountsServiceIMPL implements AccountsService {
     private final BankRepository bankRepository;
     private final CustomerRepository customerRepository;
     private final LedgerWriter ledgerWriter;
+    private final TreasuryAccountService treasuryAccountService;
     private final LedgerRepository ledgerRepository;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -289,11 +291,10 @@ public class AccountsServiceIMPL implements AccountsService {
         Account savedAccount = accountRepository.save(account);
 
         if (dto.getInitialDeposit().signum() > 0) {
-            ledgerWriter.postCredit(
-                    savedAccount.getId(),
-                    dto.getInitialDeposit(),
-                    "OPENING_BALANCE"
-            );
+            Account treasury = treasuryAccountService.getOrCreateTreasuryAccount(bank);
+            String openingRef = "OPENING_BALANCE_" + savedAccount.getAccountNumber();
+            ledgerWriter.postDebit(treasury.getId(), dto.getInitialDeposit(), openingRef);
+            ledgerWriter.postCredit(savedAccount.getId(), dto.getInitialDeposit(), openingRef);
         }
 
         AccountResponseDTO response = accountMapper.toResponseDTO(savedAccount);
@@ -327,10 +328,14 @@ public class AccountsServiceIMPL implements AccountsService {
             BigDecimal currentBalance = ledgerRepository.calculateBalance(account.getId());
             BigDecimal adjustment = dto.getInitialDeposit().subtract(currentBalance);
             String refId = "ADMIN_ADJUSTMENT_" + account.getAccountNumber();
+            Account treasury = treasuryAccountService.getOrCreateTreasuryAccount(account.getBank());
             if (adjustment.compareTo(BigDecimal.ZERO) > 0) {
+                ledgerWriter.postDebit(treasury.getId(), adjustment, refId);
                 ledgerWriter.postCredit(account.getId(), adjustment, refId);
             } else if (adjustment.compareTo(BigDecimal.ZERO) < 0) {
-                ledgerWriter.postDebit(account.getId(), adjustment.negate(), refId);
+                BigDecimal abs = adjustment.negate();
+                ledgerWriter.postDebit(account.getId(), abs, refId);
+                ledgerWriter.postCredit(treasury.getId(), abs, refId);
             }
         }
 

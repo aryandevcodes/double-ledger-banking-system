@@ -64,7 +64,7 @@ export default function AdminDashboard() {
         <DashboardMetric label="Institutions" value={banks.length} detail="Registered banks" icon={Building2} tone="violet" />
         <DashboardMetric label="Customers" value={customers.length} detail="Customer records" icon={Users} tone="blue" />
         <DashboardMetric label="Active accounts" value={activeAccounts} detail={`${pendingAccounts} pending · ${accounts.length} total`} icon={CreditCard} tone="green" />
-        <DashboardMetric label="Deposits on record" value={formatCurrency(accounts.reduce((total, account) => total + (account.balance || 0), 0))} detail="Combined account balances" icon={Wallet} tone="amber" />
+        <DashboardMetric label="Deposits on record" value={formatCurrency(accounts.filter((account) => account.accountNumber !== "SYSTEM_RESERVE_TREASURY").reduce((total, account) => total + (account.balance || 0), 0))} detail="Combined customer account balances" icon={Wallet} tone="amber" />
         <DashboardMetric label="Transaction success" value={`${successRate}%`} detail={`${successfulTransactions} completed of ${transactions.length}`} icon={CheckCircle2} tone="blue" />
       </div>
 

@@ -69,6 +69,8 @@ app:
     enabled: ${AI_ENABLED:false}
   rate-limit:
     enabled: true
-    login:        { capacity: 10, refill-seconds: 60 }
-    forgot:       { capacity: 5,  refill-seconds: 60 }
-    upi-pay:      { capacity: 20, refill-seconds: 60 }
+    login:           { capacity: 10, refill-seconds: 60 }
+    forgot:          { capacity: 5,  refill-seconds: 60 }
+    upi-pay:         { capacity: 20, refill-seconds: 60 }
+    ai:              { capacity: ${AI_RATE_LIMIT_CAPACITY:5}, refill-seconds: ${AI_RATE_LIMIT_REFILL_SECONDS:60} }
+    ai-daily-global: { capacity: ${AI_GLOBAL_DAILY_LIMIT:150}, refill-seconds: 86400 }

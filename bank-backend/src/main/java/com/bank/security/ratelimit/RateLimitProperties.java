@@ -18,6 +18,8 @@ public class RateLimitProperties {
   private Rule login = new Rule(10, 60);
   private Rule forgot = new Rule(5, 60);
   private Rule upiPay = new Rule(20, 60);
+  private Rule ai = new Rule(5, 60);
+  private Rule aiDailyGlobal = new Rule(150, 86400);
 
   @Data
   public static class Rule {

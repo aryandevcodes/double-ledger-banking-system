@@ -16,8 +16,41 @@
   - **Natural-Language Transaction Search** (`POST /api/ai/parse-transaction-filter` + regex fallback) and **Masked CSV Export + AI Digest** (`SmartTransactionTools`).
   - **Notification Center AI Alerts** (`POST /api/ai/alerts/scan` → `AiAlertService` reusing `NotificationService` with state-aware daily deduplication).
   - **Dashboard Transaction Summary Cards** (`TransactionSummaryCard`) + shared XSS-safe **`FormattedAnswer`** renderer across all AI surfaces.
+- **2-Layer AI Rate Limiting & Quota Protection (`RateLimitFilter` + `RateLimitProperties`):**
+  - **Per-IP Burst Limit (`ai`):** **`5` requests / `60s`** per client IP across `POST /api/ai/ask`, `POST /api/ai/parse-transaction-filter`, and `POST /api/ai/alerts/scan`.
+  - **Global Daily Hard Cap (`ai-daily-global`):** **`150` total AI calls / `24h`** across *all* users combined — prevents multi-IP/VPN quota exhaustion.
+  - **Spammer Isolation:** Per-IP bucket is checked *before* consuming from the global daily bucket, so one abusive IP cannot drain the shared daily pool. Returns **`HTTP 429`** + `Retry-After` header and JSON error body.
+  - **Tunable via Environment Variables:** `AI_RATE_LIMIT_CAPACITY` (default `5`), `AI_RATE_LIMIT_REFILL_SECONDS` (default `60`), `AI_GLOBAL_DAILY_LIMIT` (default `150`; `0` disables).
 - **RBAC Consistency Fix:** Updated `AccountsServiceIMPL` and `TransactionServiceIMPL` so `ROLE_MANAGER`, `ROLE_AUDITOR`, and `ROLE_CUSTOMER_MANAGER` see real operational data matching `@PreAuthorize`, while `ROLE_USER` remains strictly isolated.
-- **UI/UX Glassmorphism & Cleanup:** Activated editorial **Emerald + Warm Ivory + Burnished Gold** (Light) and **Obsidian-Emerald Vault** (Dark) glassmorphic tokens, added the `AI & Insights` sidebar group, removed **all 48 `console.*` calls** in `bank-frontend/src`, untracked `.env`/IDE/build artifacts, and verified **`38 / 38` backend tests** + **`FE_BUILD_EXIT=0`**.
+- **Frontend Hygiene, SEO & Animated Diagrams:** Original theme kept intact, added the `AI & Insights` sidebar group, removed **all 48 `console.*` calls** in `bank-frontend/src`, untracked `.env`/IDE/build artifacts, added full SEO metadata/JSON-LD/`robots.txt`/`sitemap.xml`/Google verification (`google99bbd9c11cf52b0b.html`), and replaced 3 outdated diagrams with animated SMIL SVGs (`demo/docs/{architecture,auth-rbac,deployment}-v2.svg`). Verified **`38 / 38` backend tests (`TEST_EXIT=0`)** + **`FE_BUILD_EXIT=0`**.
+
+### Complete Refactored Backend Inventory (`bank-backend/`)
+
+| Layer / Package | Class / File | Role in Refactored Backend |
+| :--- | :--- | :--- |
+| **Build & Dependencies** | `pom.xml` | Spring Boot `4.0.11`, Hibernate `7.2.26`, Spring AI `2.0.2`, `springdoc-openapi 3.3.0`, Caffeine cache |
+| **AI Controller** | `com.bank.ai.controller.BankingAiController` | `GET /api/ai/status`, `POST /api/ai/ask`, `POST /api/ai/parse-transaction-filter`, `POST /api/ai/alerts/scan`, `POST /api/ai/ledger/reconcile-opening` (`ROLE_ADMIN`) |
+| **AI Copilot Service** | `com.bank.ai.service.BankingAiCopilotService` | Single-turn deterministic `VERIFIED_LEDGER_CONTEXT` injection with strict `₹` INR formatting rule (Groq OpenAI-compat safe) |
+| **AI Read-Only Tools** | `com.bank.ai.service.BankingAiTools` | RBAC-scoped read-only ledger/account/KYC/transaction queries (never mutates DB) |
+| **AI Alert Service** | `com.bank.ai.service.AiAlertService` | Reuses `NotificationService` to surface large-transfer, KYC milestone, and ledger integrity alerts with state-aware daily dedup keys (`AI-LEDGER-BALANCED-` vs `AI-LEDGER-VARIANCE-`) |
+| **PII Masking** | `com.bank.ai.service.BankingMaskingUtil` | Masks account numbers, emails, PAN, Aadhaar, and UPI handles before sending context to LLM |
+| **Pure Double-Entry** | `com.bank.ledger.TreasuryAccountService` | Manages `SYSTEM_RESERVE_TREASURY` offset account so opening deposits & admin adjustments post zero-sum `DEBIT`/`CREDIT` pairs |
+| **Account Service** | `com.bank.service.account.AccountsServiceIMPL` | Updated `isAdminUser()` for all 4 privileged staff roles; routes opening deposits & admin balance adjustments through `TreasuryAccountService` |
+| **Transaction Service** | `com.bank.service.transaction.TransactionServiceIMPL` | Updated `isAdminUser()` for consistent staff RBAC visibility while preserving strict `ROLE_USER` isolation |
+| **Rate Limiting** | `com.bank.security.ratelimit.RateLimitFilter` | Caffeine-backed token buckets enforcing per-IP limits on `/api/auth/login`, `/api/auth/forgot-password`, `/api/upi/pay`, and `/api/ai/*`, plus global daily AI cap (`ai-daily-global`) |
+| **Rate Limit Config** | `com.bank.security.ratelimit.RateLimitProperties` | `@ConfigurationProperties("app.rate-limit")` defining `login`, `forgot`, `upiPay`, `ai`, and `aiDailyGlobal` rules |
+| **Profiles & Seed Data** | `application.yml`, `application-prod.yml`, `application-h2.yml`, `IndianDemoDataInitializer.java` | Production disables AI by default (`AI_ENABLED=false`, `AI_CHAT_MODEL_PROVIDER=none`), disables unused AI modalities (embedding/image/audio/moderation), exposes rate-limit env vars, and provides H2 local demo profile |
+| **Test Suite** | `src/test/resources/application.yml`, `RateLimitFilterTest`, `BankingMaskingUtilTest`, etc. | **`38 / 38` tests passing** (`TEST_EXIT=0`, zero failures/errors) |
+
+#### AI Rate Limit Rules Reference
+
+| Rule Key | Endpoints Covered | Default Capacity | Refill Window | Env Var Override |
+| :--- | :--- | :---: | :---: | :--- |
+| `login` | `POST /api/auth/login` | `10` / IP | `60s` | — |
+| `forgot` | `POST /api/auth/forgot-password` | `5` / IP | `60s` | — |
+| `upi-pay` | `POST /api/upi/pay` | `20` / IP | `60s` | — |
+| `ai` | `POST /api/ai/ask`, `/parse-transaction-filter`, `/alerts/scan` | `5` / IP | `60s` | `AI_RATE_LIMIT_CAPACITY`, `AI_RATE_LIMIT_REFILL_SECONDS` |
+| `ai-daily-global` | Shared across *all* users on `/api/ai/*` | `150` total | `86400s` (`24h`) | `AI_GLOBAL_DAILY_LIMIT` |
 
 ---
 

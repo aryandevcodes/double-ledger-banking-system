@@ -46,7 +46,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
   public RateLimitFilter(RateLimitProperties props) {
     this.props = props;
-    long expirySeconds = Stream.of(props.getLogin(), props.getForgot(), props.getUpiPay())
+    long expirySeconds = Stream.of(
+            props.getLogin(),
+            props.getForgot(),
+            props.getUpiPay(),
+            props.getAi(),
+            props.getAiDailyGlobal())
         .filter(rule -> rule != null)
         .mapToLong(rule -> Math.max(1, rule.getRefillSeconds()))
         .max()
@@ -62,7 +67,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
     return List.of(
         new Endpoint("POST", "/api/auth/login", "login"),
         new Endpoint("POST", "/api/auth/forgot-password", "forgot"),
-        new Endpoint("POST", "/api/upi/pay", "upi-pay"));
+        new Endpoint("POST", "/api/upi/pay", "upi-pay"),
+        new Endpoint("POST", "/api/ai/ask", "ai"),
+        new Endpoint("POST", "/api/ai/parse-transaction-filter", "ai"),
+        new Endpoint("POST", "/api/ai/alerts/scan", "ai"));
   }
 
   @Override
@@ -87,21 +95,39 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     String ip = clientIp(request);
+    long now = System.currentTimeMillis();
+
+    // Check per-IP bucket FIRST so a single spammer never drains the global daily AI quota
     String key = match.ruleName() + ":" + ip;
     Bucket bucket = buckets.get(key, k -> new Bucket(rule.getCapacity()));
-
-    long now = System.currentTimeMillis();
     long retryAfterSeconds = bucket.tryConsume(rule, now);
-    if (retryAfterSeconds == 0) {
-      chain.doFilter(request, response);
+    if (retryAfterSeconds > 0) {
+      log.warn("Rate limit exceeded for {} on {} (ip={})", match.ruleName(), request.getRequestURI(), ip);
+      response.setStatus(429);
+      response.setHeader("Retry-After", String.valueOf(Math.max(1, retryAfterSeconds)));
+      response.setContentType("application/json");
+      response.getWriter().write("{\"error\":\"Too Many Requests\"}");
       return;
     }
 
-    log.warn("Rate limit exceeded for {} on {} (ip={})", match.ruleName(), request.getRequestURI(), ip);
-    response.setStatus(429);
-    response.setHeader("Retry-After", String.valueOf(Math.max(1, retryAfterSeconds)));
-    response.setContentType("application/json");
-    response.getWriter().write("{\"error\":\"Too Many Requests\"}");
+    // Enforce global daily cap across ALL users for AI endpoints (prevents multi-IP quota drain)
+    if ("ai".equals(match.ruleName())) {
+      RateLimitProperties.Rule globalRule = props.getAiDailyGlobal();
+      if (globalRule != null && globalRule.getCapacity() > 0) {
+        Bucket globalBucket = buckets.get("ai-daily-global", k -> new Bucket(globalRule.getCapacity()));
+        long globalRetry = globalBucket.tryConsume(globalRule, now);
+        if (globalRetry > 0) {
+          log.warn("Global daily AI quota exceeded on {} (ip={})", request.getRequestURI(), ip);
+          response.setStatus(429);
+          response.setHeader("Retry-After", String.valueOf(Math.max(1, globalRetry)));
+          response.setContentType("application/json");
+          response.getWriter().write("{\"error\":\"Daily AI quota reached. Please try again later.\"}");
+          return;
+        }
+      }
+    }
+
+    chain.doFilter(request, response);
   }
 
   private Endpoint matchEndpoint(HttpServletRequest req) {
@@ -120,6 +146,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
       case "login" -> props.getLogin();
       case "forgot" -> props.getForgot();
       case "upi-pay" -> props.getUpiPay();
+      case "ai" -> props.getAi();
       default -> null;
     };
   }

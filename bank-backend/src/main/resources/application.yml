@@ -33,6 +33,22 @@ spring:
           starttls:
             enable: ${MAIL_STARTTLS_ENABLE:false}
 
+  ai:
+    model:
+      chat: ${AI_CHAT_MODEL_PROVIDER:none}
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    openai:
+      base-url: ${OPENAI_BASE_URL:https://api.groq.com/openai/v1}
+      api-key: ${OPENAI_API_KEY:disabled}
+      chat:
+        options:
+          model: ${CHAT_MODEL:openai/gpt-oss-120b}
+
 jwt:
   secret: ${JWT_SECRET}
   expiration: 86400000
@@ -49,6 +65,8 @@ app:
     enabled: ${MAIL_ENABLED:false}
     from: ${MAIL_FROM:no-reply@bank.local}
     reset-link-base: ${RESET_LINK_BASE:http://localhost:5173/reset-password}
+  ai:
+    enabled: ${AI_ENABLED:false}
   rate-limit:
     enabled: true
     login:        { capacity: 10, refill-seconds: 60 }

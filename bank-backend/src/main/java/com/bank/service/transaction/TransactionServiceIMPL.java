@@ -412,7 +412,7 @@ public class TransactionServiceIMPL implements TransactionService {
     @Transactional(readOnly = true)
     public PagedResponse<TransactionResponseDTO> getAllTransactionsPaginated(Pageable pageable) {
         if (!isAdminUser()) {
-            throw new AccessDeniedException("Only admins can access paginated transactions");
+            throw new AccessDeniedException("Only privileged banking roles can access paginated transactions");
         }
         Page<Transaction> transactionPage = transactionRepository.findAll(pageable);
         List<TransactionResponseDTO> content = transactionPage.getContent().stream()
@@ -515,7 +515,11 @@ public class TransactionServiceIMPL implements TransactionService {
             return false;
         }
         return auth.getAuthorities().stream()
-                .anyMatch(grantedAuth -> "ROLE_ADMIN".equals(grantedAuth.getAuthority()));
+                .map(a -> a.getAuthority())
+                .anyMatch(role -> "ROLE_ADMIN".equals(role)
+                        || "ROLE_MANAGER".equals(role)
+                        || "ROLE_CUSTOMER_MANAGER".equals(role)
+                        || "ROLE_AUDITOR".equals(role));
     }
 
     @Override

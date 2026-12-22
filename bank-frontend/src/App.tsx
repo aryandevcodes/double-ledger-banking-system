@@ -39,6 +39,7 @@ const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const CardsPage = lazy(() => import("@/pages/CardsPage"));
 const LoansPage = lazy(() => import("@/pages/LoansPage"));
+const AiCopilotPage = lazy(() => import("@/pages/AiCopilotPage"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -108,6 +109,7 @@ const App = () => (
                 >
                   <Route path="/dashboard" element={<RoleDashboardRedirect />} />
                   <Route path="/my-account" element={<Navigate to="/profile" replace />} />
+                  <Route path="/ai-copilot" element={<PageWrapper><AiCopilotPage /></PageWrapper>} />
                   <Route
                     path="/banks"
                     element={

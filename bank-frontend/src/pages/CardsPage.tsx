@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import PageHeader from '@/components/PageHeader';
 import { useAuth } from '@/contexts/AuthContext';
@@ -62,12 +62,11 @@ export default function CardsPage() {
           );
           setAccountOptions(accounts.map((account) => ({
             accountNumber: account.accountNumber,
-            label: `•••• ${account.accountNumber.slice(-4)} · ${account.bankName ?? 'Bank'}`,
+            label: `â€¢â€¢â€¢â€¢ ${account.accountNumber.slice(-4)} Â· ${account.bankName ?? 'Bank'}`,
           })));
         }
       } catch (error) {
         setAccountsLoadFailed(true);
-        console.error('Failed to load accounts:', error);
         toast.error(getApiErrorMessage(error, 'Failed to load accounts for card management'));
       } finally {
         setAccountsLoading(false);
@@ -134,7 +133,6 @@ export default function CardsPage() {
       setLimitDialogOpen(false);
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Failed to update limits'));
-      console.error(error);
     }
   };
 
@@ -162,7 +160,6 @@ export default function CardsPage() {
       setMerchantDialogOpen(false);
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Failed to update merchant blocks'));
-      console.error(error);
     }
   };
 
@@ -175,7 +172,6 @@ export default function CardsPage() {
       setPlanDialogOpen(false);
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Failed to apply plan'));
-      console.error(error);
     }
   };
   
@@ -185,7 +181,7 @@ export default function CardsPage() {
   const debitCardList = debitCards ?? [];
   const creditCardList = creditCards ?? [];
 
-  const maskCardNumber = (cardNumber: string) => `•••• •••• •••• ${cardNumber.slice(-4)}`;
+  const maskCardNumber = (cardNumber: string) => `â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ ${cardNumber.slice(-4)}`;
 
   const getStatusColor = (status: string) => {
     switch (status?.toUpperCase()) {
@@ -251,7 +247,7 @@ export default function CardsPage() {
             <div>
               <p className="text-sm font-medium">Card account</p>
               <p className="text-xs text-muted-foreground">
-                Choose which account’s cards and requests to view.
+                Choose which accountâ€™s cards and requests to view.
               </p>
             </div>
             <Select
@@ -421,12 +417,12 @@ export default function CardsPage() {
                         <p className="text-xs text-muted-foreground">Spending Limits</p>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <p className="text-xs">Daily: ₹{card.dailyLimit?.toLocaleString()}</p>
-                            <p className="text-xs text-muted-foreground">Spent: ₹{card.spentToday?.toLocaleString()}</p>
+                            <p className="text-xs">Daily: â‚¹{card.dailyLimit?.toLocaleString()}</p>
+                            <p className="text-xs text-muted-foreground">Spent: â‚¹{card.spentToday?.toLocaleString()}</p>
                           </div>
                           <div>
-                            <p className="text-xs">Monthly: ₹{card.monthlyLimit?.toLocaleString()}</p>
-                            <p className="text-xs text-muted-foreground">Spent: ₹{card.spentMonth?.toLocaleString()}</p>
+                            <p className="text-xs">Monthly: â‚¹{card.monthlyLimit?.toLocaleString()}</p>
+                            <p className="text-xs text-muted-foreground">Spent: â‚¹{card.spentMonth?.toLocaleString()}</p>
                           </div>
                         </div>
                       </div>
@@ -437,7 +433,7 @@ export default function CardsPage() {
                         </Badge>
                         {card.isContactlessEnabled && (
                           <Badge variant="outline" className="text-xs">
-                            Contactless ✓
+                            Contactless âœ“
                           </Badge>
                         )}
                       </div>
@@ -514,11 +510,11 @@ export default function CardsPage() {
                           </div>
                           <div>
                             <p className="text-muted-foreground">Annual Fee</p>
-                            <p className="font-semibold">₹{plan.annualFee}</p>
+                            <p className="font-semibold">â‚¹{plan.annualFee}</p>
                           </div>
                           <div>
                             <p className="text-muted-foreground">Limit Range</p>
-                            <p className="font-semibold">₹{plan.minLimit} - ₹{plan.maxLimit}</p>
+                            <p className="font-semibold">â‚¹{plan.minLimit} - â‚¹{plan.maxLimit}</p>
                           </div>
                           <div>
                             <p className="text-muted-foreground">Grace</p>
@@ -538,7 +534,6 @@ export default function CardsPage() {
                                   queryClient.invalidateQueries({ queryKey: ['creditCards'] });
                                 } catch (error) {
                                   toast.error('Failed to apply plan');
-                                  console.error(error);
                                 }
                               })();
                               return;
@@ -679,33 +674,33 @@ export default function CardsPage() {
                       <div className="grid grid-cols-2 gap-2">
                         <div>
                           <p className="text-xs text-muted-foreground">Credit Limit</p>
-                          <p className="font-semibold">₹{card.creditLimit?.toLocaleString()}</p>
+                          <p className="font-semibold">â‚¹{card.creditLimit?.toLocaleString()}</p>
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Available</p>
-                          <p className="font-semibold text-green-600">₹{card.availableCredit?.toLocaleString()}</p>
+                          <p className="font-semibold text-green-600">â‚¹{card.availableCredit?.toLocaleString()}</p>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2">
                         <div>
                           <p className="text-xs text-muted-foreground">Current Balance</p>
-                          <p className="font-semibold">₹{card.currentBalance?.toLocaleString()}</p>
+                          <p className="font-semibold">â‚¹{card.currentBalance?.toLocaleString()}</p>
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Min Due</p>
-                          <p className="font-semibold text-orange-600">₹{card.minimumDue?.toLocaleString()}</p>
+                          <p className="font-semibold text-orange-600">â‚¹{card.minimumDue?.toLocaleString()}</p>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div>
                           <p className="text-muted-foreground">Daily Limit</p>
-                          <p className="font-semibold">₹{card.dailyLimit?.toLocaleString() ?? '-'}</p>
+                          <p className="font-semibold">â‚¹{card.dailyLimit?.toLocaleString() ?? '-'}</p>
                         </div>
                         <div>
                           <p className="text-muted-foreground">Monthly Limit</p>
-                          <p className="font-semibold">₹{card.monthlyLimit?.toLocaleString() ?? '-'}</p>
+                          <p className="font-semibold">â‚¹{card.monthlyLimit?.toLocaleString() ?? '-'}</p>
                         </div>
                       </div>
 
@@ -863,7 +858,7 @@ export default function CardsPage() {
             >
               {creditCardList.map((card) => (
                 <option key={card.id} value={card.id}>
-                  {card.cardType} •••• {card.cardNumber.slice(-4)}
+                  {card.cardType} â€¢â€¢â€¢â€¢ {card.cardNumber.slice(-4)}
                 </option>
               ))}
             </select>

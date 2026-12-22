@@ -1130,3 +1130,38 @@ export const receiptApi = {
   getByTransactionId: (transactionId: number) =>
     apiRequest<TransactionReceiptDTO>(`/transaction/${transactionId}/receipt`),
 };
+
+// ============= AI Copilot API (Spring AI 2.0 Read-Only) =============
+export interface AiStatusResponse {
+  enabled: boolean;
+  readOnly: boolean;
+  engine: string;
+}
+
+export interface AiCopilotResponse {
+  answer: string;
+  roleScope: string[];
+  readOnly: boolean;
+}
+
+export interface ParsedTransactionFilter {
+  minAmount?: number;
+  maxAmount?: number;
+  status?: string;
+  keyword?: string;
+  source?: string;
+}
+
+export const aiCopilotApi = {
+  getStatus: () => apiRequest<AiStatusResponse>("/ai/status"),
+  ask: (question: string) =>
+    apiRequest<AiCopilotResponse>("/ai/ask", {
+      method: "POST",
+      body: JSON.stringify({ question }),
+    }),
+  parseTransactionFilter: (question: string) =>
+    apiRequest<ParsedTransactionFilter>("/ai/parse-transaction-filter", {
+      method: "POST",
+      body: JSON.stringify({ question }),
+    }),
+};

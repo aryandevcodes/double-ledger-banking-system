@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -32,6 +32,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StatCardSkeleton, TableSkeleton } from "@/components/LoadingStates";
+import { SmartTransactionTools } from "@/components/transactions/SmartTransactionTools";
 import { accountApi, transactionApi, upiApi } from "@/lib/api-client";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import type {
@@ -79,7 +80,6 @@ export default function MyTransactionsPage() {
       setUpiProfiles(upis);
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to load your transactions"));
-      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -191,6 +191,10 @@ export default function MyTransactionsPage() {
         }
       />
 
+      <div className="mb-6">
+        <SmartTransactionTools transactions={transactions} />
+      </div>
+
       {/* Summary */}
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
@@ -296,7 +300,7 @@ export default function MyTransactionsPage() {
                   upi.length > 0
                     ? `UPI: ${upi[0]}`
                     : t.counterpartyAccount !== "-"
-                      ? `A/c •••• ${t.counterpartyAccount.slice(-4)}`
+                      ? `A/c â€¢â€¢â€¢â€¢ ${t.counterpartyAccount.slice(-4)}`
                       : "Bank transfer";
                 const isReceived = t.direction === "RECEIVED";
                 return (

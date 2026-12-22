@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -100,7 +100,6 @@ export default function UpiPage() {
       setAccounts(accountsData);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to load data"));
-      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -185,7 +184,6 @@ export default function UpiPage() {
       toast.success(`Exported ${filtered.length} UPI profiles to ${format.toUpperCase()}`);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to export UPI profiles"));
-      console.error(error);
     }
   };
 
@@ -204,7 +202,6 @@ export default function UpiPage() {
       loadData();
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to register UPI profile"));
-      console.error(error);
     }
   };
 
@@ -216,7 +213,6 @@ export default function UpiPage() {
       loadData();
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to update status"));
-      console.error(error);
     }
   };
 
@@ -228,7 +224,6 @@ export default function UpiPage() {
       loadData();
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to delete UPI profile"));
-      console.error(error);
     } finally {
       setDeleteTargetUpi(null);
     }
@@ -288,7 +283,6 @@ export default function UpiPage() {
       await loadData();
     } catch (error) {
       toast.error("Bulk update failed");
-      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -356,7 +350,7 @@ export default function UpiPage() {
                                         value={a.accountNumber}
                                         disabled={(upiCountByAccount[a.accountNumber] || 0) >= 4}
                                       >
-                                        {a.customerName} — {isCustomerOnly ? maskAccountNumber(a.accountNumber) : a.accountNumber}
+                                        {a.customerName} â€” {isCustomerOnly ? maskAccountNumber(a.accountNumber) : a.accountNumber}
                                         {(upiCountByAccount[a.accountNumber] || 0) >= 4 ? " (limit reached)" : ""}
                                       </SelectItem>
                                     ))}

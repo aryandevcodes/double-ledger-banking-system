@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -80,7 +80,6 @@ export default function CustomersPage() {
       setCustomers(data);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to load customers"));
-      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -128,7 +127,6 @@ export default function CustomersPage() {
       loadCustomers();
     } catch (error) {
       toast.error(getApiErrorMessage(error, editingCustomer ? "Failed to update customer" : "Failed to create customer"));
-      console.error(error);
     }
   };
 
@@ -159,7 +157,6 @@ export default function CustomersPage() {
       setViewTransactions(data);
     } catch (error) {
       setViewTransactionsError("Unable to load customer transactions");
-      console.error(error);
     } finally {
       setViewTransactionsLoading(false);
     }
@@ -175,7 +172,6 @@ export default function CustomersPage() {
       toast.success("Account numbers copied");
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Unable to copy account numbers"));
-      console.error(error);
     }
   };
 
@@ -214,7 +210,6 @@ export default function CustomersPage() {
       toast.success(`Exported ${filtered.length} customers to ${format.toUpperCase()}`);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to export customers"));
-      console.error(error);
     }
   };
 
@@ -476,7 +471,7 @@ export default function CustomersPage() {
                           <StatusBadge status={item.status} />
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          {item.senderAccountNumber} → {item.receiverAccountNumber}
+                          {item.senderAccountNumber} â†’ {item.receiverAccountNumber}
                         </p>
                       </div>
                     ))}

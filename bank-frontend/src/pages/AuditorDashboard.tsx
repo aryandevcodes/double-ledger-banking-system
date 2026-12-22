@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { FEATURES } from "@/lib/features";
 import { buildMonthlyTransactionTrend } from "@/components/dashboard/dashboard-data";
+import { TransactionSummaryCard } from "@/components/dashboard/TransactionSummaryCard";
 import {
   DashboardEmpty,
   DashboardHero,
@@ -50,6 +51,12 @@ export default function AuditorDashboard() {
             <span className="rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary">
               Read-only access
             </span>
+            <Button asChild size="sm" variant="default">
+              <Link to="/ai-copilot">Verify ledger</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link to="/audit">Audit logs</Link>
+            </Button>
             <Button variant="outline" size="sm" onClick={() => void reload()} disabled={loading}>
               <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
               Refresh
@@ -65,6 +72,8 @@ export default function AuditorDashboard() {
         <DashboardMetric label="Exceptions" value={exceptions.length} detail="Failed or reversed status" icon={FileSearch} tone="rose" />
         <DashboardMetric label="Accounts in scope" value={accounts.length} detail={`${customers.length} customers · ${banks.length} banks`} icon={CreditCard} tone="violet" />
       </div>
+
+      <TransactionSummaryCard mode="global" transactions={transactions} />
 
       <div className="grid gap-5 xl:grid-cols-[1.35fr_1fr]">
         <DashboardTrend

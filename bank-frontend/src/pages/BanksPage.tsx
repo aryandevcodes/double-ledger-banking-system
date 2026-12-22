@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -91,7 +91,6 @@ export default function BanksPage() {
       setBanks(data);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to load banks"));
-      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -135,7 +134,6 @@ export default function BanksPage() {
       loadBanks();
     } catch (error) {
       toast.error(getApiErrorMessage(error, editingBank ? "Failed to update bank" : "Failed to create bank"));
-      console.error(error);
     }
   };
 
@@ -175,7 +173,6 @@ export default function BanksPage() {
       toast.success(`Exported ${filtered.length} banks to ${format.toUpperCase()}`);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to export data"));
-      console.error(error);
     }
   };
 
@@ -300,7 +297,7 @@ export default function BanksPage() {
         </div>
       )}
 
-      {/* Dialog is mounted unconditionally — its visibility is controlled
+      {/* Dialog is mounted unconditionally â€” its visibility is controlled
           purely by `open` state, not by any permission-gated JSX branch. */}
       <Dialog
         open={open}

@@ -43,10 +43,18 @@ export default function CustomerManagerDashboard() {
         icon={Users}
         updatedAt={lastUpdated}
         actions={
-          <Button variant="outline" size="sm" onClick={() => void reload()} disabled={loading}>
-            <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
+          <>
+            <Button asChild size="sm" variant="default">
+              <Link to="/customers">KYC directory</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link to="/accounts">Accounts</Link>
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => void reload()} disabled={loading}>
+              <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+          </>
         }
       />
 

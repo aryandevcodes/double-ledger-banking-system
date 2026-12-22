@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import PageWrapper from "@/components/PageWrapper";
 import PageHeader from "@/components/PageHeader";
 import StatCard from "@/components/StatCard";
@@ -40,7 +40,6 @@ export default function SecurityPage() {
       setAccessLogs(accessLogsData);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to load security data"));
-      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -53,7 +52,6 @@ export default function SecurityPage() {
       loadData();
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to terminate session"));
-      console.error(error);
     }
   };
 
@@ -64,7 +62,6 @@ export default function SecurityPage() {
       loadData();
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to terminate sessions"));
-      console.error(error);
     }
   };
 

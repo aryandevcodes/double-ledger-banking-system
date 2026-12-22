@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { buildMonthlyTransactionTrend } from "@/components/dashboard/dashboard-data";
+import { TransactionSummaryCard } from "@/components/dashboard/TransactionSummaryCard";
 import {
   DashboardEmpty,
   DashboardHero,
@@ -42,10 +43,18 @@ export default function ManagerDashboard() {
         icon={Building2}
         updatedAt={lastUpdated}
         actions={
-          <Button variant="outline" size="sm" onClick={() => void reload()} disabled={loading}>
-            <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
+          <>
+            <Button asChild size="sm" variant="default">
+              <Link to="/transactions">Review transfers</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link to="/accounts">Accounts queue</Link>
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => void reload()} disabled={loading}>
+              <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+          </>
         }
       />
 
@@ -56,6 +65,8 @@ export default function ManagerDashboard() {
         <DashboardMetric label="Awaiting attention" value={pendingAccounts.length + pendingKyc.length} detail={`${pendingAccounts.length} accounts · ${pendingKyc.length} KYC reviews`} icon={Clock3} tone="amber" />
         <DashboardMetric label="Successful transfers" value={completedTransactions} detail={`${transactions.length} recorded transactions`} icon={CheckCircle2} tone="blue" />
       </div>
+
+      <TransactionSummaryCard mode="global" transactions={transactions} />
 
       <div className="grid gap-5 xl:grid-cols-[1.35fr_1fr]">
         <DashboardTrend

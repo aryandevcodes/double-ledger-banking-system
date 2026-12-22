@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import PageWrapper from "@/components/PageWrapper";
 import PageHeader from "@/components/PageHeader";
 import StatCard from "@/components/StatCard";
@@ -65,7 +65,6 @@ export default function AuditLogsPage() {
       }
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to load audit logs"));
-      console.error(error);
     } finally {
       setLoading(false);
     }

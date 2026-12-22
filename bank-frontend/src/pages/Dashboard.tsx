@@ -16,6 +16,7 @@ import { useDashboardData } from "@/hooks/useDashboardData";
 import { formatCurrency } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { buildMonthlyTransactionTrend, formatDate } from "@/components/dashboard/dashboard-data";
+import { TransactionSummaryCard } from "@/components/dashboard/TransactionSummaryCard";
 import {
   DashboardEmpty,
   DashboardHero,
@@ -100,6 +101,12 @@ export default function Dashboard() {
           tone="blue"
         />
       </div>
+
+      <TransactionSummaryCard
+        mode="self"
+        transactions={transactions}
+        accountNumbers={accountNumbers}
+      />
 
       <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
         <DashboardTrend

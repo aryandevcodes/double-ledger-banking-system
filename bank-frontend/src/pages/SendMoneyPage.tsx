@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useCallback } from "react";
+﻿import { useEffect, useState, useMemo, useCallback } from "react";
 import { z } from "zod";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -94,14 +94,12 @@ export default function SendMoneyPage(): JSX.Element {
         setTransactions(enriched);
         setTransactionsError(null);
       } catch (error) {
-        console.error(error);
         const message = getApiErrorMessage(error, "Failed to load transfer history");
         setTransactions([]);
         setTransactionsError(message);
         toast.error(message);
       }
     } catch (err) {
-      console.error(err);
       const message = getApiErrorMessage(err, "Failed to load banking data");
       setBankingDataError(message);
       toast.error(message);
@@ -248,10 +246,10 @@ export default function SendMoneyPage(): JSX.Element {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-          <StatCard title="Available Balance" value={bankingDataError ? "—" : formatCurrency(activeBankAccounts.reduce((s, a) => s + a.balance, 0))} icon={<Wallet className="h-5 w-5" />} tint="emerald" />
-          <StatCard title="Total Sent" value={historyError ? "—" : formatCurrency(stats.sent)} subtitle={historyError ? "History unavailable" : undefined} icon={<Send className="h-5 w-5" />} tint="rose" />
-          <StatCard title="Total Received" value={historyError ? "—" : formatCurrency(stats.received)} subtitle={historyError ? "History unavailable" : undefined} icon={<CheckCircle2 className="h-5 w-5" />} tint="emerald" />
-          <StatCard title="Pending" value={historyError ? "—" : stats.pending} subtitle={historyError ? "History unavailable" : "Transactions"} icon={<Clock className="h-5 w-5" />} tint="amber" />
+          <StatCard title="Available Balance" value={bankingDataError ? "â€”" : formatCurrency(activeBankAccounts.reduce((s, a) => s + a.balance, 0))} icon={<Wallet className="h-5 w-5" />} tint="emerald" />
+          <StatCard title="Total Sent" value={historyError ? "â€”" : formatCurrency(stats.sent)} subtitle={historyError ? "History unavailable" : undefined} icon={<Send className="h-5 w-5" />} tint="rose" />
+          <StatCard title="Total Received" value={historyError ? "â€”" : formatCurrency(stats.received)} subtitle={historyError ? "History unavailable" : undefined} icon={<CheckCircle2 className="h-5 w-5" />} tint="emerald" />
+          <StatCard title="Pending" value={historyError ? "â€”" : stats.pending} subtitle={historyError ? "History unavailable" : "Transactions"} icon={<Clock className="h-5 w-5" />} tint="amber" />
         </div>
       )}
 
@@ -270,7 +268,7 @@ export default function SendMoneyPage(): JSX.Element {
         <TransactionVolumeChart
           transactions={stats.completed}
           loading={loading}
-          title="Completed transfer volume · last 6 months"
+          title="Completed transfer volume Â· last 6 months"
           className="mb-6"
         />
       )}

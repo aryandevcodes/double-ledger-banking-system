@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+﻿import { useEffect, useState, useMemo } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -263,10 +263,9 @@ export default function AccountsPage() {
       } else {
         toast.success("Account created successfully!");
       }
-      // No need to call loadData – hook invalidates and refetches
+      // No need to call loadData â€“ hook invalidates and refetches
     } catch (error: any) {
       toast.error("Failed to create account", { description: getApiErrorMessage(error, "An unexpected error occurred") });
-      console.error(error);
     }
   };
 
@@ -296,7 +295,6 @@ export default function AccountsPage() {
       setSelectedAccount(null);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to update compliance details"));
-      console.error(error);
     }
   };
 
@@ -316,7 +314,6 @@ export default function AccountsPage() {
       toast.success(`Statement downloaded (${format.toUpperCase()})`);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to download statement"));
-      console.error(error);
     }
   };
 
@@ -516,7 +513,7 @@ export default function AccountsPage() {
         </div>
       )}
 
-      {/* Open Account Dialog – unchanged structure but uses hook */}
+      {/* Open Account Dialog â€“ unchanged structure but uses hook */}
       <Dialog
         open={openAccountDialog}
         onOpenChange={(o) => {
@@ -563,7 +560,7 @@ export default function AccountsPage() {
                               {banks.map((b) => (<SelectItem key={b.id} value={b.bankName}><div className="flex items-center gap-2"><span>{b.bankName}</span><Badge variant="outline" className="text-xs">{b.branch}</Badge></div></SelectItem>))}
                             </SelectContent>
                           </Select>
-                          <FormDescription className="text-xs">Permanent — cannot change later.</FormDescription>
+                          <FormDescription className="text-xs">Permanent â€” cannot change later.</FormDescription>
                           <FormMessage />
                         </FormItem>
                       )} />
@@ -615,7 +612,7 @@ export default function AccountsPage() {
                           <FormLabel>Initial Deposit</FormLabel>
                           <FormControl>
                             <div className="relative">
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
+                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">â‚¹</span>
                               <Input type="number" className="pl-7" placeholder="0.00" {...field} />
                             </div>
                           </FormControl>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -171,7 +171,6 @@ export default function PaymentsPage() {
       }
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to load payment data"));
-      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -392,7 +391,6 @@ export default function PaymentsPage() {
       toast.success(`Exported ${filteredHistory.length} transactions`);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to export history"));
-      console.error(error);
     }
   };
 
@@ -534,7 +532,7 @@ export default function PaymentsPage() {
                       name="amount"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Amount (₹)</FormLabel>
+                          <FormLabel>Amount (â‚¹)</FormLabel>
                           <FormControl>
                             <Input type="number" step="0.01" min="1" placeholder="0.00" {...field} />
                           </FormControl>
@@ -614,7 +612,7 @@ export default function PaymentsPage() {
                       name="amount"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Amount (₹)</FormLabel>
+                          <FormLabel>Amount (â‚¹)</FormLabel>
                           <FormControl>
                             <Input type="number" step="0.01" min="1" placeholder="0.00" {...field} />
                           </FormControl>
@@ -810,7 +808,7 @@ export default function PaymentsPage() {
                               <SelectContent>
                                 {accounts.map((acc) => (
                                   <SelectItem key={acc.accountNumber} value={acc.accountNumber}>
-                                    {acc.accountNumber} • {acc.bankName}
+                                    {acc.accountNumber} â€¢ {acc.bankName}
                                   </SelectItem>
                                 ))}
                               </SelectContent>
@@ -854,10 +852,10 @@ export default function PaymentsPage() {
                           <div>
                             <div className="font-semibold text-lg">{upi.upiId}</div>
                             <div className="text-sm text-muted-foreground">
-                              {upi.accountNumber} • {upi.bankName}
+                              {upi.accountNumber} â€¢ {upi.bankName}
                             </div>
                             <div className="text-xs text-muted-foreground/80">
-                              {upi.accountHolderName} • {formatDateTime(upi.createdAt)}
+                              {upi.accountHolderName} â€¢ {formatDateTime(upi.createdAt)}
                             </div>
                           </div>
                           <Badge variant={upi.status === "ACTIVE" ? "default" : "secondary"}>

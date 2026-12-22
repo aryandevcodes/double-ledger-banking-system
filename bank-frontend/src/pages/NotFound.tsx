@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+﻿import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import PageWrapper from "@/components/PageWrapper";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,6 @@ const NotFound = () => {
   const homePath = user ? "/dashboard" : "/login";
 
   useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
   }, [location.pathname]);
 
   return (
@@ -25,7 +24,7 @@ const NotFound = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-sm text-muted-foreground">
-                The route <span className="font-mono">{location.pathname}</span> doesn’t exist.
+                The route <span className="font-mono">{location.pathname}</span> doesnâ€™t exist.
               </div>
               <div className="flex flex-col sm:flex-row gap-2">
                 <Button asChild variant="default" className="w-full">

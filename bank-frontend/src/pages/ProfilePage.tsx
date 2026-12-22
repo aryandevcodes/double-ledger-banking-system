@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useRef } from "react";
+﻿import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import {
   AlertCircle,
   ArrowLeftRight,
@@ -102,9 +102,9 @@ import type {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-// ─────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Types & Constants
-// ─────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 interface RoleScope {
   title: string;
@@ -114,9 +114,9 @@ interface RoleScope {
 
 const COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"];
 
-// ─────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Helper
-// ─────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 async function requestWithFallback<T>(request: () => Promise<T>, fallback: T): Promise<T> {
   try {
@@ -129,9 +129,9 @@ async function requestWithFallback<T>(request: () => Promise<T>, fallback: T): P
   }
 }
 
-// ─────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Main Component
-// ─────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export default function ProfilePage() {
   const { user, setAvatarUrl } = useAuth();
@@ -157,7 +157,7 @@ export default function ProfilePage() {
   const [editField, setEditField] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
 
-  // ─── Derived ──────────────────────────────
+  // â”€â”€â”€ Derived â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const effectiveRoles = profile?.roles?.length ? profile.roles : user?.roles ?? [];
   const roleSet = useMemo(() => new Set(effectiveRoles), [effectiveRoles]);
@@ -215,13 +215,13 @@ export default function ProfilePage() {
   const stats = {
     accounts: isRetailUser
       ? myAccounts.length
-      : profile?.managedAccountCount ?? (managedDataLoaded ? managedAccounts.length : "—"),
+      : profile?.managedAccountCount ?? (managedDataLoaded ? managedAccounts.length : "â€”"),
     upi: isRetailUser
       ? myUpiProfiles.length
-      : profile?.managedUpiProfileCount ?? (managedDataLoaded ? managedUpiProfiles.length : "—"),
+      : profile?.managedUpiProfileCount ?? (managedDataLoaded ? managedUpiProfiles.length : "â€”"),
     transactions: isRetailUser
       ? myTransactions.length
-      : profile?.managedTransactionCount ?? (managedDataLoaded ? managedTransactions.length : "—"),
+      : profile?.managedTransactionCount ?? (managedDataLoaded ? managedTransactions.length : "â€”"),
     balance: finalBalance,
   };
 
@@ -235,35 +235,35 @@ export default function ProfilePage() {
     : canViewManagedTransactions
       ? [
           { title: "Managed Accounts", value: stats.accounts, icon: <CreditCard className="h-5 w-5" />, tint: "indigo" as const },
-          { title: "Managed Customers", value: managedCustomerCount ?? "—", icon: <Users className="h-5 w-5" />, tint: "sky" as const },
+          { title: "Managed Customers", value: managedCustomerCount ?? "â€”", icon: <Users className="h-5 w-5" />, tint: "sky" as const },
           { title: "Transactions", value: stats.transactions, icon: <ArrowLeftRight className="h-5 w-5" />, tint: "amber" as const },
           { title: "UPI Profiles", value: stats.upi, icon: <Smartphone className="h-5 w-5" />, tint: "rose" as const },
         ]
       : [
-          { title: "Managed Customers", value: managedCustomerCount ?? "—", icon: <Users className="h-5 w-5" />, tint: "sky" as const },
+          { title: "Managed Customers", value: managedCustomerCount ?? "â€”", icon: <Users className="h-5 w-5" />, tint: "sky" as const },
           { title: "Managed Accounts", value: stats.accounts, icon: <CreditCard className="h-5 w-5" />, tint: "indigo" as const },
-          { title: "Pending KYC", value: pendingKycCount ?? "—", icon: <AlertCircle className="h-5 w-5" />, tint: "amber" as const },
-          { title: "KYC Compliance", value: kycCompliance === null ? "—" : `${kycCompliance}%`, icon: <ShieldCheck className="h-5 w-5" />, tint: "emerald" as const },
+          { title: "Pending KYC", value: pendingKycCount ?? "â€”", icon: <AlertCircle className="h-5 w-5" />, tint: "amber" as const },
+          { title: "KYC Compliance", value: kycCompliance === null ? "â€”" : `${kycCompliance}%`, icon: <ShieldCheck className="h-5 w-5" />, tint: "emerald" as const },
         ];
 
   const profileSignals = isRetailUser
     ? [
-        { label: "KYC Status", value: profile?.kycStatus ?? "—", icon: ShieldCheck },
+        { label: "KYC Status", value: profile?.kycStatus ?? "â€”", icon: ShieldCheck },
         { label: "Active Accounts", value: myAccounts.filter((account) => account.status === "ACTIVE").length, icon: CreditCard },
         { label: "UPI Profiles", value: myUpiProfiles.length, icon: Smartphone },
       ]
     : [
-        { label: "KYC Compliance", value: kycCompliance === null ? "—" : `${kycCompliance}%`, icon: ShieldCheck },
-        { label: "Pending Reviews", value: pendingKycCount ?? "—", icon: AlertCircle },
+        { label: "KYC Compliance", value: kycCompliance === null ? "â€”" : `${kycCompliance}%`, icon: ShieldCheck },
+        { label: "Pending Reviews", value: pendingKycCount ?? "â€”", icon: AlertCircle },
         ...(isAdmin
           ? [
-              { label: "Active Sessions", value: profile?.activeSessionCount ?? "—", icon: Lock },
-              { label: "Failed Logins", value: profile?.failedLoginCount ?? "—", icon: AlertTriangle },
+              { label: "Active Sessions", value: profile?.activeSessionCount ?? "â€”", icon: Lock },
+              { label: "Failed Logins", value: profile?.failedLoginCount ?? "â€”", icon: AlertTriangle },
             ]
           : []),
       ];
 
-  // ─── Handlers ─────────────────────────────
+  // â”€â”€â”€ Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const getInitials = useCallback((name?: string) => {
     if (!name) return "U";
@@ -320,7 +320,6 @@ export default function ProfilePage() {
       setManagedTransactions([]);
       setManagedUpiProfiles([]);
     } catch (err) {
-      console.error(err);
       setError("Unable to load full profile data. Please retry.");
     } finally {
       setLoading(false);
@@ -353,7 +352,6 @@ export default function ProfilePage() {
       setManagedUpiProfiles(upiProfiles);
       setManagedDataLoaded(true);
     } catch (loadError) {
-      console.error(loadError);
       toast.error("Unable to load managed profile data");
     } finally {
       setLoadingManagedData(false);
@@ -386,7 +384,7 @@ export default function ProfilePage() {
     setIsEditingAvatar(false);
   };
 
-  // ─── Memoized Data ─────────────────────────
+  // â”€â”€â”€ Memoized Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const roleScope: RoleScope = useMemo(() => {
     switch (primaryRole) {
@@ -464,7 +462,7 @@ export default function ProfilePage() {
     [transactionsView]
   );
 
-  // ─── Render ────────────────────────────────
+  // â”€â”€â”€ Render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const renderSkeleton = () => (
     <div className="space-y-6">
@@ -493,7 +491,7 @@ export default function ProfilePage() {
   return (
     <PageWrapper>
       <div className="space-y-8">
-        {/* ── Hero Section ── */}
+        {/* â”€â”€ Hero Section â”€â”€ */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -590,7 +588,7 @@ export default function ProfilePage() {
           </div>
         </motion.div>
 
-        {/* ── Metrics Row ── */}
+        {/* â”€â”€ Metrics Row â”€â”€ */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -608,7 +606,7 @@ export default function ProfilePage() {
           ))}
         </motion.div>
 
-        {/* ── Tabs ── */}
+        {/* â”€â”€ Tabs â”€â”€ */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-1 bg-muted/30 p-1 rounded-2xl">
             <TabsTrigger value="overview" className="rounded-xl data-[state=active]:bg-background data-[state=active]:shadow-sm">
@@ -633,7 +631,7 @@ export default function ProfilePage() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
             >
-              {/* ── Overview Tab ── */}
+              {/* â”€â”€ Overview Tab â”€â”€ */}
               <TabsContent value="overview" className="space-y-6">
                 <div className="grid md:grid-cols-3 gap-6">
                   <Card className="md:col-span-2 panel-luxe">
@@ -693,7 +691,7 @@ export default function ProfilePage() {
                     stats.transactions !== 0 ? (
                       <div className="text-sm text-muted-foreground">
                         {loadingManagedData ? (
-                          <p>Loading managed transaction activity…</p>
+                          <p>Loading managed transaction activityâ€¦</p>
                         ) : (
                           <>
                             <p>Managed transaction activity has not been loaded yet.</p>
@@ -736,8 +734,8 @@ export default function ProfilePage() {
                               <div className="min-w-0">
                                 <p className="text-sm font-medium truncate">
                                   {isRetailUser
-                                    ? `${tx.senderName || "Unknown"} → ${tx.receiverName || "Unknown"}`
-                                    : `${tx.senderAccountNumber} → ${tx.receiverAccountNumber}`}
+                                    ? `${tx.senderName || "Unknown"} â†’ ${tx.receiverName || "Unknown"}`
+                                    : `${tx.senderAccountNumber} â†’ ${tx.receiverAccountNumber}`}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
                                   {formatDateTime(tx.transactionDate)}
@@ -758,7 +756,7 @@ export default function ProfilePage() {
                 </Card>
               </TabsContent>
 
-              {/* ── Banking Tab ── */}
+              {/* â”€â”€ Banking Tab â”€â”€ */}
               <TabsContent value="banking" className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-6">
                   <Card className="panel-luxe">
@@ -883,7 +881,7 @@ export default function ProfilePage() {
                 </Card>
               </TabsContent>
 
-              {/* ── Identity Tab ── */}
+              {/* â”€â”€ Identity Tab â”€â”€ */}
               <TabsContent value="identity" className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-6">
                   <Card className="panel-luxe">
@@ -970,7 +968,7 @@ export default function ProfilePage() {
                 )}
               </TabsContent>
 
-              {/* ── Compliance Tab ── */}
+              {/* â”€â”€ Compliance Tab â”€â”€ */}
               <TabsContent value="compliance" className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-6">
                   <Card className="panel-luxe">
@@ -1006,19 +1004,19 @@ export default function ProfilePage() {
                       <div className="grid grid-cols-2 gap-2">
                         <div className="rounded-xl border border-border/40 p-3 text-center">
                           <p className="text-xs text-muted-foreground">Banks</p>
-                          <p className="text-xl font-bold">{profile?.managedBankCount ?? "—"}</p>
+                          <p className="text-xl font-bold">{profile?.managedBankCount ?? "â€”"}</p>
                         </div>
                         <div className="rounded-xl border border-border/40 p-3 text-center">
                           <p className="text-xs text-muted-foreground">Customers</p>
-                          <p className="text-xl font-bold">{profile?.managedCustomerCount ?? "—"}</p>
+                          <p className="text-xl font-bold">{profile?.managedCustomerCount ?? "â€”"}</p>
                         </div>
                         <div className="rounded-xl border border-border/40 p-3 text-center">
                           <p className="text-xs text-muted-foreground">Accounts</p>
-                          <p className="text-xl font-bold">{profile?.managedAccountCount ?? "—"}</p>
+                          <p className="text-xl font-bold">{profile?.managedAccountCount ?? "â€”"}</p>
                         </div>
                         <div className="rounded-xl border border-border/40 p-3 text-center">
                           <p className="text-xs text-muted-foreground">UPI</p>
-                          <p className="text-xl font-bold">{profile?.managedUpiProfileCount ?? "—"}</p>
+                          <p className="text-xl font-bold">{profile?.managedUpiProfileCount ?? "â€”"}</p>
                         </div>
                       </div>
                       <div>
@@ -1071,7 +1069,7 @@ export default function ProfilePage() {
           </AnimatePresence>
         </Tabs>
 
-        {/* ── Avatar Edit Dialog ── */}
+        {/* â”€â”€ Avatar Edit Dialog â”€â”€ */}
         <Dialog open={isEditingAvatar} onOpenChange={setIsEditingAvatar}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>

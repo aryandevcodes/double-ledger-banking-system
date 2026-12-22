@@ -15,6 +15,7 @@ import { useDashboardData } from "@/hooks/useDashboardData";
 import { formatCurrency } from "@/lib/format";
 import { FEATURES } from "@/lib/features";
 import { buildMonthlyTransactionTrend } from "@/components/dashboard/dashboard-data";
+import { TransactionSummaryCard } from "@/components/dashboard/TransactionSummaryCard";
 import {
   DashboardEmpty,
   DashboardHero,
@@ -66,6 +67,8 @@ export default function AdminDashboard() {
         <DashboardMetric label="Deposits on record" value={formatCurrency(accounts.reduce((total, account) => total + (account.balance || 0), 0))} detail="Combined account balances" icon={Wallet} tone="amber" />
         <DashboardMetric label="Transaction success" value={`${successRate}%`} detail={`${successfulTransactions} completed of ${transactions.length}`} icon={CheckCircle2} tone="blue" />
       </div>
+
+      <TransactionSummaryCard mode="global" transactions={transactions} />
 
       <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
         <DashboardTrend

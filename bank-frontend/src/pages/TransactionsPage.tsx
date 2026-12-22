@@ -55,6 +55,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { StatCardSkeleton, TableSkeleton } from "@/components/LoadingStates";
+import { SmartTransactionTools } from "@/components/transactions/SmartTransactionTools";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -464,7 +465,6 @@ export default function TransactionsPage() {
       // ✅ No need to call loadData – the hook invalidates and refetches
     } catch (error: unknown) {
       toast.error(getApiErrorMessage(error, "Transaction failed"));
-      console.error(error);
     }
   };
 
@@ -484,7 +484,6 @@ export default function TransactionsPage() {
       // ✅ Hook invalidates queries automatically
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to reverse transaction"));
-      console.error(error);
     } finally {
       setReverseSubmitting(false);
     }
@@ -521,7 +520,6 @@ export default function TransactionsPage() {
       toast.success(`Exported ${exportData.length} transactions to ${format.toUpperCase()}`);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to export transactions"));
-      console.error(error);
     }
   };
 
@@ -888,6 +886,10 @@ export default function TransactionsPage() {
             />
           </div>
         )}
+
+        <div className="mb-4">
+          <SmartTransactionTools transactions={transactions} />
+        </div>
 
         {/* Table Shell */}
         <div className="data-table-shell transition-shadow">

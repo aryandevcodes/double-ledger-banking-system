@@ -100,11 +100,11 @@ export function useDashboardData(
       }
 
       const [banksData, customersData, accountsData, upiData, txnsData] = await Promise.all([
-        wantBanks ? bankApi.getAll() : Promise.resolve([]),
-        wantCustomers ? customerApi.getAll() : Promise.resolve([]),
-        wantAccounts ? accountApi.getAll() : Promise.resolve([]),
-        wantUpi ? upiApi.getAll() : Promise.resolve([]),
-        wantTransactions ? transactionApi.getAll() : Promise.resolve([]),
+        wantBanks ? bankApi.getAll().catch(() => []) : Promise.resolve([]),
+        wantCustomers ? customerApi.getAll().catch(() => []) : Promise.resolve([]),
+        wantAccounts ? accountApi.getAll().catch(() => []) : Promise.resolve([]),
+        wantUpi ? upiApi.getAll().catch(() => []) : Promise.resolve([]),
+        wantTransactions ? transactionApi.getAll().catch(() => []) : Promise.resolve([]),
       ]);
       setBanks(banksData);
       setCustomers(customersData);
@@ -125,7 +125,6 @@ export function useDashboardData(
     } catch (err) {
       if (!isPolling) {
         toast.error(getApiErrorMessage(err, "Failed to load dashboard data"));
-        console.error(err);
       }
     } finally {
       setLoading(false);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,11 +9,11 @@ import { toast } from "sonner";
 import { qrApi } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 
-/* ───────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    QR Code Generator v2.0
    Clean form layout with validation, skeleton
    loading state, and premium QR display.
-   ─────────────────────────────────────────── */
+   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 interface QRCodeGeneratorProps {
   upiId?: string;
@@ -44,7 +44,7 @@ export default function QRCodeGenerator({
     if (amount) {
       const n = parseFloat(amount);
       if (isNaN(n) || n <= 0) newErrors.amount = "Amount must be greater than 0";
-      else if (n > 100000) newErrors.amount = "Amount cannot exceed ₹1,00,000";
+      else if (n > 100000) newErrors.amount = "Amount cannot exceed â‚¹1,00,000";
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -60,7 +60,6 @@ export default function QRCodeGenerator({
       toast.success("QR code generated successfully!");
     } catch (error) {
       toast.error("Failed to generate QR code");
-      console.error(error);
     } finally { setLoading(false); }
   };
 
@@ -108,7 +107,7 @@ export default function QRCodeGenerator({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="amount" className="text-sm font-medium">Amount (₹) <span className="text-muted-foreground/60 font-normal">(Optional)</span></Label>
+            <Label htmlFor="amount" className="text-sm font-medium">Amount (â‚¹) <span className="text-muted-foreground/60 font-normal">(Optional)</span></Label>
             <Input
               id="amount" type="number" placeholder="Enter amount" value={amount} min="0" step="0.01"
               onChange={(e) => { setAmount(e.target.value); setErrors(p => ({ ...p, amount: "" })); }}
@@ -123,7 +122,7 @@ export default function QRCodeGenerator({
             {amount && !errors.amount && (
               <Alert className="bg-emerald-500/5 border-emerald-500/10 rounded-xl py-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                <AlertDescription className="text-xs text-emerald-700 dark:text-emerald-400">Amount: ₹{parseFloat(amount).toFixed(2)}</AlertDescription>
+                <AlertDescription className="text-xs text-emerald-700 dark:text-emerald-400">Amount: â‚¹{parseFloat(amount).toFixed(2)}</AlertDescription>
               </Alert>
             )}
           </div>
@@ -133,7 +132,7 @@ export default function QRCodeGenerator({
             disabled={loading || !upiId}
             className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
           >
-            {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Generating…</> : "Generate QR Code"}
+            {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Generatingâ€¦</> : "Generate QR Code"}
           </Button>
         </div>
 
@@ -151,7 +150,7 @@ export default function QRCodeGenerator({
                 <div className="text-xs text-muted-foreground mt-1 space-y-0.5">
                   <p>UPI ID: <span className="font-mono text-foreground">{upiId}</span></p>
                   {name && <p>Name: {name}</p>}
-                  {amount && <p>Amount: <span className="font-semibold">₹{parseFloat(amount).toFixed(2)}</span></p>}
+                  {amount && <p>Amount: <span className="font-semibold">â‚¹{parseFloat(amount).toFixed(2)}</span></p>}
                 </div>
               </AlertDescription>
             </Alert>

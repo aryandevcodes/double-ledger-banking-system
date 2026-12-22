@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+﻿import { useEffect, useState, useMemo } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -71,7 +71,6 @@ export default function UpiPayPage() {
       setUpiProfiles(upiData);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to load UPI data"));
-      console.error(error);
     } finally {
       setLoading(false);
     }

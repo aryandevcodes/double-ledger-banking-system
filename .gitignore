@@ -1,13 +1,23 @@
-bank-frontend/node_modules/
+# Dependencies
 node_modules/
 bank-frontend/node_modules/
-node_modules/
-bank-frontend/node_modules/
-node_modules/
+
+# Build output & caches
 target/
-bank-frontend/node_modules/
-node_modules/
-bank-backend/src/main/resources/application.yml
-bank-backend/src/main/resources/application.yml
-bank-frontend/dist bank-frontend/node_modules
-.idea
+bank-backend/target/
+bank-frontend/dist/
+bank-frontend/*.tsbuildinfo
+bank-frontend/vite.config.ts.timestamp-*.mjs
+
+# Environment & local secrets
+.env
+.env.local
+bank-frontend/.env
+bank-frontend/.env.local
+bank-backend/.env
+
+# IDE & agent files
+.idea/
+.vscode/
+.ai/
+*.iml

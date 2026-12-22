@@ -510,6 +510,10 @@ public class AccountsServiceIMPL implements AccountsService {
             return false;
         }
         return auth.getAuthorities().stream()
-                .anyMatch(grantedAuth -> "ROLE_ADMIN".equals(grantedAuth.getAuthority()));
+                .map(a -> a.getAuthority())
+                .anyMatch(role -> "ROLE_ADMIN".equals(role)
+                        || "ROLE_MANAGER".equals(role)
+                        || "ROLE_CUSTOMER_MANAGER".equals(role)
+                        || "ROLE_AUDITOR".equals(role));
     }
 }

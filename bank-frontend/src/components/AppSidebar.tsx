@@ -21,12 +21,13 @@ interface AppSidebarProps {
 }
 
 const NAV_GROUPS = [
-  { label: "Overview",   paths: ["/dashboard", "/admin", "/manager", "/customer-manager", "/auditor", "/user"] },
-  { label: "Banking",    paths: ["/banks", "/customers", "/accounts", "/transactions", "/my-transactions"] },
-  { label: "Payments",   paths: ["/send-money", "/upi-pay", "/payments", "/upi"] },
-  { label: "Compliance", paths: ["/audit", "/security"] },
+  { label: "Overview",      paths: ["/dashboard", "/admin", "/manager", "/customer-manager", "/auditor", "/user"] },
+  { label: "AI & Insights", paths: ["/ai-copilot"] },
+  { label: "Banking",       paths: ["/banks", "/customers", "/accounts", "/transactions", "/my-transactions"] },
+  { label: "Payments",      paths: ["/send-money", "/upi-pay", "/payments", "/upi"] },
+  { label: "Compliance",    paths: ["/audit", "/security"] },
   { label: "Cards & Loans", paths: ["/cards", "/loans", "/emi"] },
-  { label: "Account",    paths: ["/profile"] },
+  { label: "Account",       paths: ["/profile"] },
 ];
 
 export default function AppSidebar({ collapsed: controlledCollapsed, onCollapsedChange }: AppSidebarProps) {

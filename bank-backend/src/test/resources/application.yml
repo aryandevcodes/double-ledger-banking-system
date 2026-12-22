@@ -1,98 +1,61 @@
 server:
-  port: ${PORT:8080}
+  port: 0
   servlet:
     context-path: /api
 
 spring:
-  main:
-    lazy-initialization: true
   sql:
     init:
       mode: never
-
   datasource:
-    driver-class-name: org.postgresql.Driver
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-    hikari:
-      maximum-pool-size: 3
-      minimum-idle: 0
-      idle-timeout: 30000
-      max-lifetime: 1800000
-      keepalive-time: 0
-
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:doubleledger_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: validate
+      ddl-auto: create-drop
     show-sql: false
-    properties:
-      hibernate:
-        format_sql: false
-
   cache:
     type: simple
-
-  # data:
-  #   redis:
-  #     host: ${REDIS_HOST:localhost}
-  #     port: ${REDIS_PORT:6379}
-
   mail:
-    host: ${MAIL_HOST:}
-    port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME:}
-    password: ${MAIL_PASSWORD:}
-    properties:
-      mail:
-        smtp:
-          auth: ${MAIL_SMTP_AUTH:true}
-          starttls:
-            enable: ${MAIL_STARTTLS:true}
+    host: localhost
+    port: 25
+  ai:
+    model:
+      chat: none
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
 
 jwt:
-  secret: ${JWT_SECRET}
+  secret: dGVzdC1vbmx5LWgyLWp3dC1zZWNyZXQta2V5LWF0LWxlYXN0LTUxMi1iaXRzLWxvbmctZm9yLWhzNTEyLXNpZ25pbmc=
   expiration: 86400000
   refresh:
     expiration: 604800000
 
 app:
+  ai:
+    enabled: false
   cors:
     allowed-origins:
-      - ${FRONTEND_URL}
-
+      - http://localhost:5173
   mail:
-    enabled: ${MAIL_ENABLED:false}
-    from: ${MAIL_FROM:no-reply@myDomain.com}
-    reset-link-base: ${FRONTEND_URL}/reset-password
-
+    enabled: false
+    from: no-reply@ledgerlypay.in
+    reset-link-base: http://localhost:5173/reset-password
   rate-limit:
-    enabled: true
-    login:
-      capacity: 10
-      refill-seconds: 60
-    forgot:
-      capacity: 5
-      refill-seconds: 60
-    upi-pay:
-      capacity: 20
-      refill-seconds: 60
-
-logging:
-  level:
-    root: INFO
-    org.springframework: INFO
-    org.hibernate.SQL: WARN
+    enabled: false
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info
-  endpoint:
-    health:
-      show-details: when-authorized
   health:
     mail:
       enabled: false

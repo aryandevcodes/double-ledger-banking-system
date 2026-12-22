@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -39,7 +39,7 @@ export default function DebitCardRequestsPanel({
 }: DebitCardRequestsPanelProps) {
   const queryClient = useQueryClient();
   const displayAccountNumber = (value?: string) =>
-    isRequester && !isApprover ? maskAccountNumber(value) : value || '—';
+    isRequester && !isApprover ? maskAccountNumber(value) : value || 'â€”';
   const [createOpen, setCreateOpen] = useState(false);
   const [decisionOpen, setDecisionOpen] = useState(false);
   const [decisionTarget, setDecisionTarget] = useState<DebitCardRequestDTO | null>(null);
@@ -89,7 +89,6 @@ export default function DebitCardRequestsPanel({
       setApprovedRequests(approved);
       setIssuedRequests(issued);
     } catch (error) {
-      console.error(error);
       toast.error(getApiErrorMessage(error, 'Failed to load card requests'));
     } finally {
       setLoading(false);
@@ -125,7 +124,6 @@ export default function DebitCardRequestsPanel({
       setCreateOpen(false);
       await loadRequests();
     } catch (error) {
-      console.error(error);
       toast.error(getApiErrorMessage(error, 'Failed to submit request'));
     }
   };
@@ -178,7 +176,6 @@ export default function DebitCardRequestsPanel({
       await loadRequests();
       queryClient.invalidateQueries({ queryKey: ['debitCards'] });
     } catch (error) {
-      console.error(error);
       toast.error(getApiErrorMessage(error, 'Failed to process request'));
     }
   };
@@ -190,7 +187,6 @@ export default function DebitCardRequestsPanel({
       await loadRequests();
       queryClient.invalidateQueries({ queryKey: ['debitCards'] });
     } catch (error) {
-      console.error(error);
       toast.error(getApiErrorMessage(error, 'Failed to issue card'));
     }
   };
@@ -218,7 +214,6 @@ export default function DebitCardRequestsPanel({
       setDispatchTarget(null);
       await loadRequests();
     } catch (error) {
-      console.error(error);
       toast.error(getApiErrorMessage(error, 'Failed to dispatch card'));
     }
   };
@@ -229,13 +224,12 @@ export default function DebitCardRequestsPanel({
       toast.success('Delivery confirmed');
       await loadRequests();
     } catch (error) {
-      console.error(error);
       toast.error(getApiErrorMessage(error, 'Failed to confirm delivery'));
     }
   };
 
   function formatDate(value?: string) {
-    if (!value) return '—';
+    if (!value) return 'â€”';
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return value;
     return date.toLocaleString();
@@ -387,7 +381,7 @@ export default function DebitCardRequestsPanel({
                       </div>
                     </div>
                     <div className="mt-3 grid gap-2 text-xs text-muted-foreground md:grid-cols-2">
-                      <div>KYC snapshot: {request.kycStatusAtRequest ?? '—'}</div>
+                      <div>KYC snapshot: {request.kycStatusAtRequest ?? 'â€”'}</div>
                       <div>Delivery: {request.deliveryMethod ?? (request.isVirtual ? 'Digital' : 'Standard')}</div>
                     </div>
                     {request.deliveryAddress ? (
@@ -473,7 +467,7 @@ export default function DebitCardRequestsPanel({
                           <div className="mt-3 grid gap-2 text-xs text-muted-foreground md:grid-cols-3">
                             <div>Type: {request.cardType || 'Standard'}</div>
                             <div>Virtual: {request.isVirtual ? 'Yes' : 'No'}</div>
-                            <div>KYC: {request.kycStatusAtRequest ?? '—'}</div>
+                            <div>KYC: {request.kycStatusAtRequest ?? 'â€”'}</div>
                           </div>
                           <div className="mt-3 flex flex-wrap gap-2">
                             <Button size="sm" onClick={() => issueCard(request)}>
@@ -512,7 +506,7 @@ export default function DebitCardRequestsPanel({
                             </div>
                           </div>
                           <div className="mt-3 grid gap-2 text-xs text-muted-foreground md:grid-cols-3">
-                            <div>Tracking: {request.trackingNumber || '—'}</div>
+                            <div>Tracking: {request.trackingNumber || 'â€”'}</div>
                             <div>ETA: {formatDate(request.expectedDeliveryDate)}</div>
                             <div>Delivery: {request.deliveryMethod ?? (request.isVirtual ? 'Digital' : 'Standard')}</div>
                           </div>

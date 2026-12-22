@@ -32,17 +32,17 @@ export function DashboardHero({
   actions?: ReactNode;
 }) {
   return (
-    <section className="border-b border-border pb-5 sm:pb-6">
+    <section className="rounded-2xl border border-border/70 bg-gradient-to-br from-card/90 via-card/80 to-primary/[0.05] p-5 shadow-sm backdrop-blur-md sm:p-6">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted/60 text-primary">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20 shadow-sm">
             <Icon className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
               {eyebrow}
             </p>
-            <h1 className="mt-1 font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+            <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               {title}
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
@@ -52,7 +52,7 @@ export function DashboardHero({
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           {updatedAt && (
-            <span className="mr-1 text-xs text-muted-foreground">
+            <span className="mr-1 rounded-full border border-border/60 bg-background/60 px-2.5 py-1 text-[11px] text-muted-foreground">
               Updated {updatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </span>
           )}
@@ -77,14 +77,14 @@ export function DashboardMetric({
   tone?: DashboardTone;
 }) {
   return (
-    <article className="rounded-lg border border-border bg-card p-4 sm:p-5">
+    <article className="group rounded-xl border border-border/70 bg-card/85 p-4 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-md", toneStyles[tone])}>
-          <Icon className="h-5 w-5" aria-hidden="true" />
+        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ring-black/5 transition-transform duration-200 group-hover:scale-105 dark:ring-white/10", toneStyles[tone])}>
+          <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-3 break-words text-xl font-semibold leading-tight tracking-tight tabular-nums text-foreground sm:text-2xl 2xl:text-xl">
+      <p className="mt-3 break-words text-xl font-bold leading-tight tracking-tight tabular-nums text-foreground sm:text-2xl 2xl:text-xl">
         {value}
       </p>
       <p className="mt-2 text-xs text-muted-foreground">{detail}</p>
@@ -106,10 +106,10 @@ export function DashboardPanel({
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-lg border border-border bg-card", className)}>
-      <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+    <section className={cn("rounded-2xl border border-border/70 bg-card/85 shadow-sm backdrop-blur-md", className)}>
+      <div className="flex items-start justify-between gap-3 border-b border-border/70 px-5 py-4">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+          <h2 className="text-sm font-semibold tracking-tight text-foreground">{title}</h2>
           {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
         </div>
         {action}

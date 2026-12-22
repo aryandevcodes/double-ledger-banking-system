@@ -1,4 +1,4 @@
-// Role-Based Access Control (RBAC) Configuration
+﻿// Role-Based Access Control (RBAC) Configuration
 import {
   LayoutDashboard,
   Building2,
@@ -12,7 +12,7 @@ import {
   Send,
   type LucideIcon,
 } from "lucide-react";
-import { Wallet, TrendingUp } from "lucide-react";
+import { Wallet, TrendingUp, Bot } from "lucide-react";
 import { isFeatureRouteEnabled } from "@/lib/features";
 
 export const ROLES = {
@@ -29,7 +29,7 @@ export type Role = typeof ROLES[keyof typeof ROLES];
  * PERMISSION MATRIX
  * -------------------------------------------------------------------------
  * This is the thing that broke last time: BANKS_CREATE listed [MANAGER]
- * while BANKS_EDIT listed [ADMIN, MANAGER] — so an Admin could edit a bank
+ * while BANKS_EDIT listed [ADMIN, MANAGER] â€” so an Admin could edit a bank
  * but couldn't see the button to create one. That kind of inconsistency is
  * easy to introduce by hand and easy to miss in review, because it doesn't
  * throw an error, it just quietly hides a button.
@@ -37,15 +37,15 @@ export type Role = typeof ROLES[keyof typeof ROLES];
  * To stop this class of bug from recurring, permissions are defined in two
  * layers:
  *
- *   1. PERMISSION_BASE — who has this permission, NOT counting Admin.
+ *   1. PERMISSION_BASE â€” who has this permission, NOT counting Admin.
  *      This is the only thing you edit when adding/changing a permission.
  *
- *   2. PERMISSIONS (derived below) — PERMISSION_BASE with ROLES.ADMIN
+ *   2. PERMISSIONS (derived below) â€” PERMISSION_BASE with ROLES.ADMIN
  *      merged into every entry automatically, because in this app Admin is
  *      defined as a strict superset of every other role. You never have to
  *      remember to add ROLES.ADMIN anywhere.
  *
- * If a permission should ever NOT be available to Admins (rare — e.g. a
+ * If a permission should ever NOT be available to Admins (rare â€” e.g. a
  * "maker-checker" action that must be done by a specific operational role,
  * even by an admin acting as that role), add its key to ADMIN_EXCLUDED
  * instead of adding ROLES.ADMIN by hand. That keeps the exception visible
@@ -102,7 +102,7 @@ const PERMISSION_BASE = {
   AUDIT_EXPORT: [ROLES.AUDITOR],
 
   // Security & System Management (Admin Only)
-  // Nothing to list here — Admin gets these automatically below, and no
+  // Nothing to list here â€” Admin gets these automatically below, and no
   // other role should ever have them.
   SECURITY_VIEW: [],
   SECURITY_MANAGE: [],
@@ -121,7 +121,7 @@ const PERMISSION_BASE = {
   DASHBOARD_USER: [ROLES.USER],
 } as const satisfies Record<string, readonly Role[]>;
 
-// Permissions Admin is deliberately excluded from. Empty by default — add a
+// Permissions Admin is deliberately excluded from. Empty by default â€” add a
 // key here only with a comment explaining why, since it's an easy place for
 // a silent bug to hide.
 const ADMIN_EXCLUDED = new Set<PermissionKey>([]);
@@ -310,6 +310,12 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     roles: 'all',
   },
   {
+    path: '/ai-copilot',
+    label: 'AI Copilot',
+    icon: Bot,
+    roles: 'all',
+  },
+  {
     path: '/banks',
     label: 'Banks',
     icon: Building2,
@@ -395,7 +401,7 @@ export function getVisibleNavItems(userRoles: string[]): NavigationItem[] {
  *
  *   if (import.meta.env.DEV) checkPermissionConsistency();
  *
- * It only warns — it never throws — so it's safe to leave in.
+ * It only warns â€” it never throws â€” so it's safe to leave in.
  * ---------------------------------------------------------------------- */
 export function checkPermissionConsistency(): string[] {
   const warnings: string[] = [];
@@ -412,7 +418,7 @@ export function checkPermissionConsistency(): string[] {
     for (const role of editRoles) {
       if (!createRoles.has(role)) {
         warnings.push(
-          `${role} has ${key} but not ${createKey} — verify this is intentional.`
+          `${role} has ${key} but not ${createKey} â€” verify this is intentional.`
         );
       }
     }
@@ -420,7 +426,6 @@ export function checkPermissionConsistency(): string[] {
 
   if (warnings.length > 0) {
     // eslint-disable-next-line no-console
-    console.warn('[rbac] Permission consistency warnings:\n' + warnings.join('\n'));
   }
 
   return warnings;

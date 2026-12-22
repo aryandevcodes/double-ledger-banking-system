@@ -3,7 +3,8 @@
 **Full-stack banking platform built with Spring Boot and React, focused on transaction correctness, double-entry accounting, concurrency safety, idempotent payments, security, and auditability.**
 
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.10-6DB33F?logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.11-6DB33F?logo=springboot&logoColor=white)
+![Spring AI](https://img.shields.io/badge/Spring%20AI-2.0.2-6DB33F?logo=spring&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-DB-4169E1?logo=postgresql&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring%20Security-Enabled-6DB33F?logo=springsecurity&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-Auth-000000?logo=jsonwebtokens&logoColor=white)
@@ -13,8 +14,6 @@
 ![Maven](https://img.shields.io/badge/Maven-Build-C71A36?logo=apachemaven&logoColor=white)
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open-0ea5e9?style=for-the-badge)](https://ledgerlypay.vercel.app)
-
-</div>
 
 ---
 
@@ -1144,6 +1143,33 @@ A simplified project structure:
 ├── PROJECT_REPORT.md
 └── README.md
 ```
+
+---
+
+## 🤖 Spring AI 2.0 Banking Copilot & Role-Refactored Dashboards
+
+Upgraded to **Spring Boot `4.0.11`**, **Hibernate `7.2.26`**, **Spring AI `2.0.2`**, and **`springdoc-openapi 3.3.0`** with zero database or `@Entity` schema changes:
+
+- **Read-Only, RBAC-Scoped AI Copilot (`/ai-copilot`):** Server-side deterministic reads (`BankingAiTools`) execute with strict `OwnershipAuthorizationService` checks and PII masking (`BankingMaskingUtil`) before passing grounded `VERIFIED_LEDGER_CONTEXT` to `ChatClient`.
+- **Natural-Language Transaction Search:** `POST /api/ai/parse-transaction-filter` (with deterministic regex fallback) powers smart filtering (`SmartTransactionTools`) on `/transactions` and `/my-transactions` — never generates raw SQL.
+- **Masked CSV Statement Export & AI Digest:** Download masked account statements directly from the browser alongside one-click `₹` monthly digests.
+- **Dashboard Transaction Summary Cards:** Live credits, debits, net cashflow, inflow/outflow ratio bar, settlement health, and one-click **AI Summary** on `Admin`, `Manager`, `Auditor`, and `User` dashboards.
+- **Privileged Reader Fix:** Aligned `AccountsServiceIMPL` & `TransactionServiceIMPL` with `@PreAuthorize` so `ROLE_MANAGER`, `ROLE_AUDITOR`, and `ROLE_CUSTOMER_MANAGER` see real operational data while `ROLE_USER` stays strictly isolated.
+- **H2 Local Demo Profile (`--spring.profiles.active=h2`):** Realistic Indian banking dataset (`IndianDemoDataInitializer`) with balanced double-entry entries (`variance = ₹0.00`), including a `PENDING` KYC customer (`Neha Joshi`).
+
+### Verified UI Screenshots
+
+| Admin Dashboard & Summary | Manager Dashboard |
+| :---: | :---: |
+| ![Admin Dashboard](demo/screenshots/admin-dashboard.png) | ![Manager Dashboard](demo/screenshots/manager-dashboard.png) |
+
+| Auditor Dashboard + AI Summary (`₹`) | Customer Dashboard (`ROLE_USER`) |
+| :---: | :---: |
+| ![Auditor AI Summary](demo/screenshots/auditor-ai-summary.png) | ![User Dashboard](demo/screenshots/user-dashboard.png) |
+
+| AI Copilot RBAC Isolation (`ROLE_USER`) |
+| :---: |
+| ![AI Copilot RBAC](demo/screenshots/ai-copilot-rbac.png) |
 
 ---
 

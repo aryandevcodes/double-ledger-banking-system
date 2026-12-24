@@ -111,4 +111,9 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
                         @Param("amountMax") BigDecimal amountMax,
                         @Param("status") Status status,
                         @Param("bankName") String bankName);
+
+        /** Row lock: a concurrent reversal waits here, then reads the committed status. */
+        @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+        @Query("select t from Transaction t where t.transactionId = :transactionId")
+        java.util.Optional<Transaction> lockByTransactionId(@Param("transactionId") Long transactionId);
 }

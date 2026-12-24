@@ -242,7 +242,7 @@ public class TransactionServiceIMPL implements TransactionService {
             throw new InvalidDataException("transactionId is required");
         }
         Transaction original = transactionRepository
-                .findTransactionByTransactionId(transactionId)
+                .lockByTransactionId(transactionId)
                 .orElseThrow(
                         () -> new ResourceNotFoundException("Transaction", "id", transactionId.toString()));
 
